@@ -9,6 +9,7 @@ installer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(installer)
 
 
+@unittest.skipUnless(os.name == 'posix', 'Linux installer uses POSIX permissions')
 class InstallationTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp(prefix='systempulse-install-test-'))

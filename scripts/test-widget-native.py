@@ -11,6 +11,7 @@ import time
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--confirm-ui-test', action='store_true')
+    parser.add_argument('--pid', type=int, help='Only test this SystemPulse process; leave other instances untouched')
     args = parser.parse_args()
     if not args.confirm_ui_test:
         parser.error('Explicit approval required: --confirm-ui-test')
@@ -19,7 +20,8 @@ def main():
     from gi.repository import Atspi
     desktop = Atspi.get_desktop(0)
     apps = [desktop.get_child_at_index(i) for i in range(desktop.get_child_count())
-            if desktop.get_child_at_index(i).get_name() == 'systempulse-desktop']
+            if desktop.get_child_at_index(i).get_name() == 'systempulse-desktop'
+            and (args.pid is None or desktop.get_child_at_index(i).get_process_id() == args.pid)]
     assert len(apps) == 1, 'Exactly one SystemPulse instance required'
     app = apps[0]
 

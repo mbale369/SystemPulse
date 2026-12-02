@@ -20,3 +20,6 @@ systempulse-alerts = { path = "../alerts" }
 
 [lints]
 workspace = true
+
+[dev-dependencies]
+systempulse-platforms = { path = "../platforms" }

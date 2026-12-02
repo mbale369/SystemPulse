@@ -1,4 +1,5 @@
 //! Fenêtre native ; seul le worker accède aux capteurs. Aucun accès réseau ou shell.
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 use std::sync::{Arc, Mutex, mpsc};
 use std::time::{Duration, Instant};
 use systempulse_alerts::{Engine, HealthReport, Thresholds};

@@ -10,7 +10,7 @@ TypeScript dans `src/`.
   Intégration IA, Paramètres.
 - FR/EN, thèmes clair/sombre, responsive 320 → 1440 px, navigation clavier.
 - Vite 8.3.5, TypeScript 7.0.2, uPlot 1.6.32.
-- Icônes générées dans `src-tauri/icons/` depuis `app-icon.svg`.
+- Icônes actuelles dans `src-tauri/icons-power/` depuis `app-icon-power.svg`.
 
 ## Commandes
 
@@ -31,11 +31,20 @@ cargo clippy --all-targets -- -D warnings
 
 - Le crate `src-tauri` est un **workspace Cargo séparé** : il n'impose pas
   WebKit/GTK au socle headless (CLI, MCP).
-- Trois commandes IPC seulement : `get_snapshot`, `get_health`, `set_profile`.
-- Un unique thread `systempulse-sampler` possède le collecteur ; le frontend
+- Huit commandes IPC fixes : `get_snapshot`, `get_health`, `set_profile`,
+  `show_widget`, `widget_expand`, `widget_drag`, `widget_action`, `get_mcp_launch_info`.
+- Un unique thread GUI `systempulse-desktop-sampler` possède le collecteur ; le frontend
   ne déclenche jamais de collecte, il lit un cache et en fait vieillir l'âge.
 - Aucune permission plugin (`capabilities/main.json` → `permissions: []`).
 - CSP restrictive, `bundle.active = false` (pas de packaging pour l'instant).
+
+Le serveur MCP reste un processus headless distinct, lancé par le client IA.
+Il ne lit pas le cache de la GUI. La préparation MCP affiche les limites Windows,
+ne modifie aucun client et n'active pas le partage des processus.
+
+Assemblage Windows x64 et installateur de test opt-in :
+[guide Windows 11](../../docs/development/WINDOWS11.md). Le packaging reste
+désactivé par défaut ; l'overlay NSIS est appliqué seulement sur demande.
 
 ## Mode démonstration
 

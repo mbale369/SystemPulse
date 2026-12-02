@@ -1,6 +1,6 @@
 name: CI
 
-# Manual until the repository visibility and Actions budget are approved.
+# Manual: no remote execution or publication is triggered by a push.
 on: [workflow_dispatch]
 permissions:
   contents: read
@@ -29,7 +29,8 @@ jobs:
       - run: cargo test --workspace --locked
       - run: cargo check --workspace --locked
       - run: cargo build --workspace --locked
-      - run: python scripts/test-mcp.py
+      - run: python scripts/test-mcp.py --extended
+      - run: python -m unittest discover -s tests -p "test*.py" -v
 
   frontend:
     name: Frontend (ubuntu-24.04)
@@ -58,7 +59,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        os: [ubuntu-24.04, windows-2025, macos-15]
+        os: [ubuntu-24.04, macos-15]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -67,6 +68,11 @@ jobs:
           persist-credentials: false
       - name: Install project toolchain
         run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24.22.2"
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
       - name: Install Tauri Linux prerequisites
         if: runner.os == 'Linux'
         run: |
@@ -80,3 +86,38 @@ jobs:
       - name: Test desktop logic without opening a window
         working-directory: apps/desktop/src-tauri
         run: cargo test --locked
+      - name: Build embedded frontend and native desktop
+        working-directory: apps/desktop
+        run: |
+          npm ci
+          npm run tauri -- build --debug --no-bundle --ci -- --locked
+
+  windows-evaluation:
+    name: Windows x64 full build and assembly (not Windows 11 qualification)
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24.22.2"
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - name: Install project toolchain
+        run: rustup toolchain install stable --profile minimal --component rustfmt,clippy
+      - name: Validate PowerShell scripts before running
+        shell: pwsh
+        run: |
+          $Tokens = $null
+          $ParseErrors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD/scripts/build-windows.ps1", [ref]$Tokens, [ref]$ParseErrors) | Out-Null
+          if ($ParseErrors.Count -ne 0) { throw ($ParseErrors | Out-String) }
+      - name: Build, test and assemble portable Windows executables
+        shell: pwsh
+        run: ./scripts/build-windows.ps1 -Output "$PWD/artifacts/SystemPulse-windows-x64-evaluation"
+      - name: Validate portable assembly and extended stdio behavior
+        run: |
+          python scripts/package-windows.py --verify artifacts/SystemPulse-windows-x64-evaluation
+          python scripts/test-mcp.py --extended --binary artifacts/SystemPulse-windows-x64-evaluation/systempulse-mcp.exe

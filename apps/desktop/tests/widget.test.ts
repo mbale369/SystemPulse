@@ -33,3 +33,11 @@ test('MCP setup is config data, excludes process opt-in and rejects injected pat
   assert.ok(!mcpConfiguration('codex',path).includes('share-processes'));
   for(const value of ['relative','/tmp/a\ncommand="bad"','/tmp/\u0000'])assert.throws(()=>mcpConfiguration('codex',value));
 });
+test('Windows MCP paths preserve spaces, accents and UNC shares without shell quoting',()=>{
+  for(const path of ['C:\\Users\\Élodie Ami\\SystemPulse\\systempulse-mcp.exe','\\\\server\\share\\System Pulse\\systempulse-mcp.exe']){
+    assert.equal(JSON.parse(mcpConfiguration('claude',path)).mcpServers.systempulse.command,path);
+    const command=mcpConfiguration('codex',path).split('\n')[1]!.slice('command = '.length);
+    assert.equal(JSON.parse(command),path);
+  }
+  for(const path of ['C:relative.exe','\\relative.exe','\\\\server','\\\\server\\'])assert.throws(()=>mcpConfiguration('codex',path));
+});

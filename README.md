@@ -1,5 +1,9 @@
 # SystemPulse
 
+Windows 11 x64 : [guide de compilation, distribution de test et qualification](docs/development/WINDOWS11.md).
+La qualification Windows réelle reste requise ; les capteurs CPU thermique,
+GPU et batterie ne sont pas pris en charge par le backend Windows actuel.
+
 Outil open source de surveillance de santé système : CPU, mémoire, GPU,
 stockage, réseau, batterie, processus et diagnostics explicables.
 

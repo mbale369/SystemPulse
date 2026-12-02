@@ -169,6 +169,7 @@ pub fn widget_action(
 pub struct McpLaunchInfo {
     command: String,
     available: bool,
+    limitations: String,
 }
 #[tauri::command]
 pub fn get_mcp_launch_info(window: WebviewWindow) -> Result<McpLaunchInfo, String> {
@@ -185,6 +186,9 @@ pub fn get_mcp_launch_info(window: WebviewWindow) -> Result<McpLaunchInfo, Strin
     Ok(McpLaunchInfo {
         available: path.is_file(),
         command: path.to_string_lossy().into_owned(),
+        limitations: if cfg!(windows) {
+            "Windows : température CPU, GPU et batterie non pris en charge / CPU temperature, GPU and battery unsupported."
+        } else { "" }.into(),
     })
 }
 

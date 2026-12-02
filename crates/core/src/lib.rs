@@ -177,6 +177,15 @@ pub struct CollectorStatus {
     pub samples: u64,
     pub last_error: Option<String>,
 }
+/// Backend policy, not a promise that a sensor exists on this machine.
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+pub struct PlatformCapabilities {
+    pub platform: String,
+    pub cpu_temperature: String,
+    pub gpu: String,
+    pub battery: String,
+    pub persistent_history: String,
+}
 /// Instantané borné : les noms de processus sont optionnels et exclus du partage MCP minimal.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 pub struct Snapshot {

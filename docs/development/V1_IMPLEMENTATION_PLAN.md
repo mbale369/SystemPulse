@@ -1,5 +1,9 @@
 # Plan V1 — Phase 02
 
+Suite du lot plateformes/MCP du 25 novembre 2026 : voir
+[rapport de corrections et tests](../testing/MCP_WINDOWS11_REMEDIATION_2026-11-25.md).
+La qualification native Windows 11, les clients IA et la signature restent à prouver.
+
 Le 4 novembre 2026. La Phase 02 est autorisée ; aucune publication ni modification
 globale des clients IA. Conserver les fondations existantes.
 

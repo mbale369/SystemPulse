@@ -27,7 +27,7 @@ export function widgetSummary(snapshot:Snapshot|null,report:HealthReport|null){
   };
 }
 export function mcpConfiguration(client:'codex'|'claude',command:string):string {
-  if(command.length>4096||/[\u0000-\u001f\u007f]/.test(command)||!(/^(\/|[A-Za-z]:[\\/])/.test(command)))throw new Error('Invalid MCP executable path');
+  if(command.length>4096||/[\u0000-\u001f\u007f]/.test(command)||!(/^(\/|[A-Za-z]:[\\/]|\\\\[^\\/]+[\\/][^\\/]+[\\/])/.test(command)))throw new Error('Invalid MCP executable path');
   return client==='codex'
     ? `[mcp_servers.systempulse]\ncommand = ${JSON.stringify(command)}\nargs = []\n`
     : JSON.stringify({mcpServers:{systempulse:{command,args:[]}}},null,2);

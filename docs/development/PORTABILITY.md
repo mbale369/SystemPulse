@@ -21,10 +21,20 @@ une VM éphémère, lors d'une future exécution explicitement autorisée.
 
 ## Capacités et invariants
 
+Mise à jour du 25 novembre 2026 : corrections et assemblage de test décrits dans
+[WINDOWS11.md](WINDOWS11.md). Le script `scripts/build-windows.ps1` prépare les
+deux exécutables natifs et vérifie leurs sous-systèmes/empreintes ; il ne constitue
+pas une preuve d'exécution Windows. La CI manuelle prépare désormais un build
+desktop complet et un job Windows d'assemblage. Aucun lancement distant implicite.
+
 - Socle headless indépendant de Tauri ; pas de nouvelle dépendance pour ce lot.
 - CPU/RAM/réseau/disques/processus : backend sysinfo commun, à qualifier par OS.
 - GPU et batterie supplémentaires : sysfs Linux seulement ; ne pas promettre
   de parité Windows/macOS et ne pas transformer Unsupported en zéro.
+- Windows : pas de requête de composants WMI non bornée ; température CPU
+  explicitement Unsupported. La zone thermique ACPI n'est pas assimilée au CPU.
+- MCP : `get_collector_status.data.capabilities` expose la politique de backend,
+  distincte de la présence effective des capteurs.
 - Historique : SQLite isolé non intégré ; persistance Windows refusée en sécurité
   tant que le contrat ACL natif n'existe pas. Pas de suppression de ce garde-fou.
 - macOS : tester les chemins natifs et les composants symlink sans retirer le
@@ -41,7 +51,8 @@ une VM éphémère, lors d'une future exécution explicitement autorisée.
 5. Avec accord de lancement GUI : vérifier navigation, IPC, mode hors ligne,
    capteurs absents, échec/reprise, suspension, diagnostics expirés, Unicode et
    espaces dans les chemins, arrêt propre et compte sans privilèges.
-6. Packaging/signature/installateur : lot distinct. `bundle.active` reste false.
+6. Packaging/signature/installateur : qualification distincte. `bundle.active` reste false
+   par défaut ; overlay NSIS par utilisateur sur demande explicite.
    Utiliser seulement des données fictives pour les tests de désinstallation.
 
 Le script navigateur existant reste dépendant d'un Playwright/Chrome local fourni

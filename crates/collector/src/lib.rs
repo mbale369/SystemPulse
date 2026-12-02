@@ -1,6 +1,7 @@
 //! Orchestration bornée et indépendante des interfaces. Les durées sont monotones.
 use std::time::{Duration, Instant};
 use systempulse_core::Snapshot;
+pub use systempulse_platforms::capabilities;
 use systempulse_platforms::{Backend, NativeBackend};
 /// Profils de collecte. Les permissions et valeurs disponibles restent identiques.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -1,5 +1,7 @@
 # SystemPulse — rapport de tests V1
 
+> Suivi du 25 novembre 2026 : [corrections MCP, assemblage Windows et tests](MCP_WINDOWS11_REMEDIATION_2026-11-25.md).
+
 > Suivi du 23 novembre 2026 : [correctifs, audits de dépendances et Git](SECURITY_FOLLOWUP_2026-11-23.md).
 > Le contenu ci-dessous conserve les preuves historiques du 5 novembre ; les
 > nouveaux audits Rust ont détecté des avis ouverts, voir le suivi.

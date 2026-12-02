@@ -20,6 +20,7 @@ export function renderAgentSetup(language:Language,state:AgentPreparation):HTMLE
   box.append(status,details,el('p','agent-privacy',fr?'Lecture seule, sans noms de processus par défaut. Une fois configuré, le client peut envoyer les mesures à son fournisseur IA. Ce switch ne révoque pas une configuration déjà copiée : désactivez-la aussi dans le client.':'Read-only, no process names by default. Once configured, your client may send metrics to its AI provider. This switch does not revoke copied configuration: disable it in the client too.'));
   let command=demoMode?'/installation/systempulse-mcp':'';
   let available=demoMode;
+  const limitations=el('p','agent-privacy');box.append(limitations);
   const update=()=>{
     details.hidden=!state.enabled;toggle.checked=state.enabled;toggle.disabled=!available;
     status.textContent=!available?(fr?'Binaire MCP absent de cette installation.':'MCP binary missing from this installation.'):
@@ -33,10 +34,10 @@ export function renderAgentSetup(language:Language,state:AgentPreparation):HTMLE
   });
   select.addEventListener('change',()=>{state.client=select.value==='claude'?'claude':'codex';update();});
   update();
-  if(!demoMode)void invoke<{command:string;available:boolean}>('get_mcp_launch_info').then(info=>{
-    if(typeof info.command!=='string'||typeof info.available!=='boolean')throw new Error('Invalid setup');
+  if(!demoMode)void invoke<{command:string;available:boolean;limitations:string}>('get_mcp_launch_info').then(info=>{
+    if(typeof info.command!=='string'||typeof info.available!=='boolean'||typeof info.limitations!=='string')throw new Error('Invalid setup');
     if(info.available)mcpConfiguration('codex',info.command);
-    command=info.command;available=info.available;update();
+    command=info.command;available=info.available;limitations.textContent=info.limitations;update();
   }).catch(()=>{available=false;update();});
   return box;
 }

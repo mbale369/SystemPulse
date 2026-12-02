@@ -429,6 +429,23 @@ fn check_file(meta: &fs::Metadata) -> Result<(), HistoryError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(not(unix))]
+    #[test]
+    fn persistent_history_fails_closed_without_native_acl() {
+        let directory = std::env::temp_dir().join(format!(
+            "systempulse-no-acl-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .expect("clock")
+                .as_nanos()
+        ));
+        assert!(matches!(
+            History::open(&directory, HistoryConfig::default()),
+            Err(HistoryError::InvalidInput(_))
+        ));
+        assert!(!directory.join(FILE_NAME).exists());
+    }
     fn config() -> HistoryConfig {
         HistoryConfig {
             max_rows: 3,

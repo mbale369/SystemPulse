@@ -1,7 +1,39 @@
 //! Adaptateur commun sysinfo ; lectures Linux supplémentaires limitées à sysfs.
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
-use sysinfo::{Components, Disks, Networks, ProcessRefreshKind, ProcessesToUpdate, System};
+#[cfg(not(windows))]
+use sysinfo::Components;
+use sysinfo::{Disks, Networks, ProcessRefreshKind, ProcessesToUpdate, System};
 use systempulse_core::*;
+
+pub fn capabilities() -> PlatformCapabilities {
+    PlatformCapabilities {
+        platform: std::env::consts::OS.into(),
+        cpu_temperature: if cfg!(windows) {
+            "unsupported_without_qualified_cpu_sensor"
+        } else {
+            "hardware_dependent"
+        }
+        .into(),
+        gpu: if cfg!(target_os = "linux") {
+            "hardware_dependent_sysfs"
+        } else {
+            "unsupported"
+        }
+        .into(),
+        battery: if cfg!(target_os = "linux") {
+            "hardware_dependent_sysfs"
+        } else {
+            "unsupported"
+        }
+        .into(),
+        persistent_history: if cfg!(unix) {
+            "not_integrated"
+        } else {
+            "disabled_without_native_acl"
+        }
+        .into(),
+    }
+}
 
 /// Source remplaçable pour tests ; aucune commande shell n'est exécutée.
 pub trait Backend: Send {
@@ -11,6 +43,7 @@ pub trait Backend: Send {
 pub struct NativeBackend {
     system: System,
     disks: Option<Disks>,
+    #[cfg(not(windows))]
     components: Option<Components>,
     networks: Option<Networks>,
     last_cpu: Option<Instant>,
@@ -24,6 +57,9 @@ impl NativeBackend {
             system: System::new()
                 .map_err(|_| "Initialisation des mesures système impossible".to_string())?,
             disks: Disks::new_with_refreshed_list().ok(),
+            // Windows sysinfo uses an unbounded WMI query and exposes an ACPI
+            // zone named Computer, not a qualified CPU package temperature.
+            #[cfg(not(windows))]
             components: Components::new_with_refreshed_list().ok(),
             networks: Networks::new_with_refreshed_list().ok(),
             last_cpu: None,
@@ -122,6 +158,7 @@ impl Backend for NativeBackend {
             if let Some(disks) = &mut self.disks {
                 disks.refresh(true);
             }
+            #[cfg(not(windows))]
             if let Some(components) = &mut self.components {
                 components.refresh(true);
             }
@@ -131,6 +168,17 @@ impl Backend for NativeBackend {
             .last_slow
             .map(|last| now.duration_since(last).as_millis() as u64)
             .unwrap_or(0);
+        #[cfg(windows)]
+        {
+            snap.cpu.temperature_c = Metric::unavailable(
+                "cpu.temperature",
+                Unit::Celsius,
+                ts,
+                "windows-no-qualified-cpu-sensor",
+                Availability::Unsupported,
+            );
+        }
+        #[cfg(not(windows))]
         if let Some(components) = &self.components {
             let cpu_temp = components
                 .iter()
@@ -448,5 +496,40 @@ mod tests {
         let name = sanitize_name(&format!("hello\n\u{0}{}", "x".repeat(200)));
         assert_eq!(name.chars().count(), 80);
         assert!(!name.chars().any(char::is_control));
+    }
+    #[test]
+    fn capability_policy_never_promises_unimplemented_sensors() {
+        let policy = capabilities();
+        assert_eq!(policy.platform, std::env::consts::OS);
+        if cfg!(windows) {
+            assert_eq!(
+                policy.cpu_temperature,
+                "unsupported_without_qualified_cpu_sensor"
+            );
+            assert_eq!(policy.persistent_history, "disabled_without_native_acl");
+        }
+        if !cfg!(target_os = "linux") {
+            assert_eq!(policy.gpu, "unsupported");
+            assert_eq!(policy.battery, "unsupported");
+        }
+    }
+    #[cfg(windows)]
+    #[test]
+    fn windows_never_labels_acpi_zone_as_cpu_temperature() {
+        let sample = NativeBackend::new()
+            .expect("backend")
+            .sample(false)
+            .expect("sample");
+        assert_eq!(
+            sample.cpu.temperature_c.availability,
+            Availability::Unsupported
+        );
+        assert!(sample.cpu.temperature_c.value.is_none());
+        assert_eq!(
+            sample.cpu.temperature_c.source,
+            "windows-no-qualified-cpu-sensor"
+        );
+        assert!(sample.gpu.is_empty());
+        assert!(sample.batteries.is_empty());
     }
 }
