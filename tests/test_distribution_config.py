@@ -30,7 +30,8 @@ class DistributionConfigurationTests(unittest.TestCase):
         self.assertEqual(windows['windows']['nsis']['installMode'], 'currentUser')
         self.assertNotEqual(windows['windows']['webviewInstallMode']['type'], 'skip')
         for config in configs.values():
-            self.assertIn('THIRD-PARTY-LICENSES.txt', config['bundle']['resources'].values())
+            for name in ['LICENSE.txt', 'THIRD-PARTY-LICENSES.txt']:
+                self.assertIn(name, config['bundle']['resources'].values())
         try:
             import jsonschema
         except ImportError:

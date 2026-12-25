@@ -11,5 +11,5 @@ les interfaces stables et la collecte séparée de la présentation.
 
 Ne jamais inclure secrets ou données personnelles dans une issue ou un test.
 Ne pas ajouter de dépendance sans justification et accord requis par le projet.
-La licence est à décider avant ouverture aux contributions externes.
+Le projet est sous licence [MIT](LICENSE) ; les contributions le sont aussi.
 Aucun commit, push, déploiement ou publication automatique.

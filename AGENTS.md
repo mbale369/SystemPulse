@@ -35,7 +35,7 @@ Avant de créer un fichier, lire cette carte, les instructions applicables et la
 - Pas d'installation de dépendance sans accord ; aucun sudo pour Cargo/npm.
 - MCP futur local, lecture seule et stdout réservé au protocole.
 - Ne supprimer aucun fichier/configuration ; pas de commit/push/publication
-  automatique. Licence non choisie : ne pas créer LICENSE sans validation.
+  automatique. Licence MIT choisie par Kiunda le 25 décembre 2026.
 - Conserver le rapport Phase 01 comme historique. Suivre
   docs/development/V1_IMPLEMENTATION_PLAN.md et docs/testing/V1_TEST_REPORT.md
   (résultats réellement exécutés, limites comprises).

@@ -69,5 +69,5 @@ Un souci ? [Signalez-le ici](https://github.com/mbale369/SystemPulse/issues).
 - [Compiler et contribuer](docs/development/README.md) · [Architecture](docs/architecture/README.md) ·
   [Sécurité](docs/security/README.md) · [Publier une version](docs/development/PUBLICATION.md)
 
-**Licence :** pas encore choisie. Vous pouvez utiliser SystemPulse, mais sa réutilisation
-ou sa redistribution ne sont pas encore autorisées.
+**Licence :** [MIT](LICENSE). Vous pouvez utiliser, modifier et partager SystemPulse
+librement, en gardant le nom de son auteur.

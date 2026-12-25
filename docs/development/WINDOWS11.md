@@ -102,8 +102,7 @@ La première fabrication télécharge l'outil NSIS de Tauri. À essayer sur un v
 - Contrôler signature et restrictions SmartScreen/Smart App Control. Aucun achat de
   certificat ou service de signature n'est effectué par le projet.
 
-La licence SystemPulse reste à choisir par son propriétaire ; aucune nouvelle
-licence n'est accordée par ce guide. Les licences des composants tiers sont
+SystemPulse est sous licence MIT. Les licences des composants tiers sont
 préservées. Ne pas annoncer une release Windows validée avant ces preuves.
 
 Sources : [prérequis Tauri](https://tauri.app/start/prerequisites/),

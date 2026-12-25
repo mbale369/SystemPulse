@@ -1,4 +1,4 @@
-# No advisory ignored. License policy awaits the project's licensing decision.
+# No advisory ignored. The project itself is MIT; no dependency license policy is set yet.
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"

@@ -95,9 +95,10 @@ def assemble(desktop: Path, mcp: Path, output: Path, metadata_files, frontend_di
     shutil.copyfile(desktop, output / 'systempulse-desktop.exe')
     shutil.copyfile(mcp, output / 'systempulse-mcp.exe')
     shutil.copyfile(root / 'docs/development/WINDOWS11.md', output / 'README-WINDOWS11.md')
+    shutil.copyfile(root / 'LICENSE', output / 'LICENSE.txt')
     (output / 'DISTRIBUTION-NOTICE.txt').write_text(
         'SystemPulse evaluation build. Windows 11 qualification pending.\n'
-        'Project license has not been selected; no new license is granted by this notice.\n'
+        'SystemPulse is distributed under the MIT license; see LICENSE.txt.\n'
         'Third-party license texts are preserved in third-party/.\n'
         'No automatic startup or AI client configuration is performed.\n', encoding='utf-8')
     notices = []

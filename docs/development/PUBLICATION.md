@@ -30,7 +30,6 @@ licences des composants tiers. Un `.exe` se fabrique sous Windows et un `.dmg` s
 
 ## Points ouverts
 
-- **Licence** du projet à choisir : sans elle, personne ne peut réutiliser le code.
 - **Signature** : sans certificat payant, Windows et macOS affichent un avertissement.
 - **Rapports historiques** : `ENVIRONMENT_REPORT.md` et `docs/testing/` contiennent des
   chemins et des informations sur la machine de développement.

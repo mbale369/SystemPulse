@@ -42,7 +42,8 @@ def bundle_config(platform):
         'active': True, 'category': 'Utility',
         'shortDescription': 'La santé de votre ordinateur, en clair',
         'longDescription': 'Affiche la mémoire, le processeur, la température et le stockage. Tout reste sur votre ordinateur.',
-        'resources': {str(NOTICES): NOTICES.name},
+        'license': 'MIT',
+        'resources': {str(ROOT / 'LICENSE'): 'LICENSE.txt', str(NOTICES): NOTICES.name},
     }
     if platform == 'linux':
         bundle['linux'] = {'deb': {'section': 'utils', 'files': {'/usr/bin/systempulse-mcp': mcp}}}
