@@ -36,3 +36,8 @@ opt-level = 2
 
 [lints.rust]
 unsafe_code = "forbid"
+
+# Installateurs plus légers : symboles retirés, code optimisé entre crates.
+[profile.release]
+lto = "thin"
+strip = true

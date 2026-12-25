@@ -102,9 +102,11 @@ def install_user(home: Path, binaries: Path, icon: Path, version: str, autostart
             raise ValueError('Missing, symbolic or oversized installation source')
     executable = destination / 'systempulse-desktop'
     quoted = desktop_quote(launcher)
+    # GTK announces the executable name as Wayland app_id / X11 WM_CLASS, not the Tauri
+    # identifier. A different value makes the dock show a generic icon.
     desktop = ('[Desktop Entry]\nVersion=1.0\nType=Application\nName=SystemPulse\n'
                'Comment=Local system health monitor\nTerminal=false\nCategories=System;Monitor;\n'
-               f'Exec={quoted} --widget\nIcon={destination / "icon.png"}\nStartupWMClass=io.systempulse.desktop\n'
+               f'Exec={quoted} --widget\nIcon={destination / "icon.png"}\nStartupWMClass={executable.name}\n'
                'StartupNotify=true\nX-SystemPulse-Managed=true\n')
     startup_text = desktop + ('Hidden=false\n' if autostart == 'enable' else 'Hidden=true\n')
     plan = {'version': version, 'destination': str(destination), 'autostart': autostart, 'dry_run': dry_run}
@@ -161,7 +163,7 @@ def main():
     root = Path(__file__).resolve().parents[1]
     import json
     try:
-        print(json.dumps(install_user(Path.home(), root / 'apps/desktop/src-tauri/target/debug', root / 'apps/desktop/src-tauri/icons-power/128x128@2x.png', args.version, choice, args.update, args.dry_run, mcp_binary=root / 'target/debug/systempulse-mcp')))
+        print(json.dumps(install_user(Path.home(), root / 'apps/desktop/src-tauri/target/release', root / 'apps/desktop/src-tauri/icons-power/128x128@2x.png', args.version, choice, args.update, args.dry_run, mcp_binary=root / 'target/release/systempulse-mcp')))
     except (OSError, ValueError) as error:
         parser.exit(1, f'Installation refusée ou non confirmée : {type(error).__name__}. Aucun succès annoncé.\n')
 

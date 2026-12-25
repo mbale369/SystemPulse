@@ -1,5 +1,28 @@
 # SystemPulse — instructions locales
 
+<!-- kiunda-layout-v1 -->
+## Arborescence — emplacements à respecter
+
+Avant de créer un fichier, lire cette carte, les instructions applicables et la documentation du dossier concerné. La relire après une interruption. Conserver les noms et leur casse ; ne pas créer une organisation parallèle.
+
+| Emplacement existant | Rôle à respecter |
+|---|---|
+| `crates/` | socle Rust |
+| `apps/` | applications et interface |
+| `docs/` | architecture, sécurité et rapports |
+| `docs/images/` | captures du README |
+| `scripts/` | outils du dépôt |
+| `artifacts/` | installateurs générés, jamais versionnés |
+| `tests/` | tests |
+| `vendor/` | sources tierces à préserver |
+
+- Déterminer le chemin avant l'écriture et réutiliser le dossier prévu pour ce type de fichier, y compris pour les rapports, HTML, tests et exports. Les sources et configurations déjà légitimement à la racine y restent.
+- Un nouveau dossier doit couvrir un besoin absent de l'existant : expliquer son rôle et compléter cette carte. Ne pas créer des dossiers vides par habitude, ni un second `docs/`, `hardware/` ou `datasheets/` pour contourner les noms présents.
+- Ne pas déplacer les fichiers existants ou changer un contrat de chemins sans accord. Préserver archives, dépendances, données, sauvegardes et sources canoniques. Avant livraison, contrôler les chemins créés/modifiés, y compris nos nouveaux fichiers non suivis, et signaler les écarts sans nettoyer le travail préexistant.
+
+<!-- /kiunda-layout-v1 -->
+
+
 - Répondre en français. Phase 02 autorisée : développer la V1 progressivement, tests et preuves
   documentés pour chaque lot. Ne pas déclarer la V1 prête avant ses critères.
 - Lire docs/architecture/README.md et docs/security/README.md avant développement.

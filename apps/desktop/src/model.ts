@@ -49,6 +49,13 @@ export function validateSnapshot(value: unknown): Snapshot {
 export function safeText(value: unknown, limit = 120): string {
   return typeof value === 'string' ? value.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, limit) : '—';
 }
+export type ProcessSort = 'name' | 'pid' | 'cpu_percent' | 'memory_bytes';
+/** Trie toute la liste avant la limite d'affichage ; une mesure CPU absente passe après les autres. */
+export function sortProcesses(processes: unknown[], key: ProcessSort, descending: boolean): Record<string, unknown>[] {
+  const rank = (p: Record<string, unknown>) => key === 'cpu_percent' && p.cpu_availability !== 'available' ? -1 : Number(p[key]);
+  const direction = descending ? -1 : 1;
+  return processes.filter(record).sort((a, b) => direction * (key === 'name' ? safeText(a.name).localeCompare(safeText(b.name)) : rank(a) - rank(b)));
+}
 export function filterProcesses(processes: unknown[], query: string): Record<string, unknown>[] {
   return processes.filter((p): p is Record<string, unknown> => !!p && typeof p === 'object')
     .filter(p => safeText(p.name).toLocaleLowerCase().includes(query.slice(0, 120).toLocaleLowerCase())).slice(0, 50);

@@ -1,5 +1,10 @@
 //! Présentation terminal sans GUI, réseau ni modification système.
-use std::{env, process::ExitCode, thread};
+use std::{
+    env,
+    io::{self, Write},
+    process::ExitCode,
+    thread,
+};
 use systempulse_collector::{Collector, Profile};
 
 struct Options {
@@ -38,11 +43,21 @@ fn options(args: impl Iterator<Item = String>) -> Result<Option<Options>, String
     }
     Ok(Some(options))
 }
+/// Écrit une ligne ; `Ok(false)` signifie que le lecteur a fermé la sortie (ex. `| head`).
+fn emit(output: &mut impl Write, line: &str) -> Result<bool, String> {
+    match writeln!(output, "{line}").and_then(|()| output.flush()) {
+        Ok(()) => Ok(true),
+        Err(error) if error.kind() == io::ErrorKind::BrokenPipe => Ok(false),
+        Err(_) => Err("Écriture sur la sortie standard impossible".into()),
+    }
+}
 fn run() -> Result<(), String> {
+    let mut output = io::stdout();
     let Some(options) = options(env::args().skip(1))? else {
-        println!(
-            "SystemPulse — lecture seule\nUsage : systempulse [snapshot] [--count 1..1200] [--profile eco|balanced|detailed] [--processes]\nSortie : un instantané JSON par ligne. Aucun argument de processus collecté.\nÉchantillonnage : eco 5s, balanced 3s, detailed 2s ; arrêt par Ctrl+C."
-        );
+        emit(
+            &mut output,
+            "SystemPulse — lecture seule\nUsage : systempulse [snapshot] [--count 1..1200] [--profile eco|balanced|detailed] [--processes]\nSortie : un instantané JSON par ligne. Aucun argument de processus collecté.\nÉchantillonnage : eco 5s, balanced 3s, detailed 2s ; arrêt par Ctrl+C.",
+        )?;
         return Ok(());
     };
     let mut collector = Collector::new(options.profile)?;
@@ -51,10 +66,11 @@ fn run() -> Result<(), String> {
     thread::sleep(options.profile.interval());
     for index in 0..options.count {
         let snapshot = collector.sample(options.processes)?;
-        println!(
-            "{}",
-            serde_json::to_string(&snapshot).map_err(|_| "Sérialisation des mesures impossible")?
-        );
+        let line =
+            serde_json::to_string(&snapshot).map_err(|_| "Sérialisation des mesures impossible")?;
+        if !emit(&mut output, &line)? {
+            return Ok(());
+        }
         if index + 1 < options.count {
             thread::sleep(options.profile.interval());
         }

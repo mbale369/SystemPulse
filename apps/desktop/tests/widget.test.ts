@@ -1,13 +1,25 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {fixture} from '../src/fixtures.ts';
 import {widgetPalettes,pressure,widgetSummary,mcpConfiguration} from '../src/widget-model.ts';
 function luminance(hex:string){const c=hex.slice(1).match(/../g)!.map(v=>parseInt(v,16)/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);return .2126*c[0]!+.7152*c[1]!+.0722*c[2]!;}
 function contrast(a:string,b:string){const values=[luminance(a),luminance(b)].sort((x,y)=>y-x);return (values[0]!+.05)/(values[1]!+.05);}
 test('every widget foreground passes text contrast before palette acceptance',()=>{
   for(const [theme,p] of Object.entries(widgetPalettes))for(const bg of [p.surface,p.card]){
-    for(const key of ['text','muted','accent','gpu','warning','critical'] as const){const value=contrast(p[key],bg);assert.ok(value>=4.5,`${theme} ${key} on ${bg}: ${value}`);console.log(`contrast ${theme} ${key} ${bg}: ${value.toFixed(2)}:1`);}
+    for(const key of ['text','muted','accent','cpu','gpu','warning','critical'] as const){const value=contrast(p[key],bg);assert.ok(value>=4.5,`${theme} ${key} on ${bg}: ${value}`);console.log(`contrast ${theme} ${key} ${bg}: ${value.toFixed(2)}:1`);}
     assert.ok(contrast(p.border,bg)>=3,`${theme} control border`);
+  }
+  for(const p of Object.values(widgetPalettes))assert.ok(contrast(p['on-accent'],p.accent)>=4.5,'button label');
+});
+test('X-Ray palette and stylesheets contain no visible blue',()=>{
+  const files=['style.css','widget.css','changes.css'].map(f=>readFileSync(new URL(`../src/${f}`,import.meta.url),'utf8'));
+  files.push(readFileSync(new URL('../app-icon-power.svg',import.meta.url),'utf8'),Object.values(widgetPalettes).flatMap(p=>Object.values(p)).join(' '));
+  for(const hex of files.join(' ').match(/#[0-9a-f]{6}\b/gi)??[]){
+    const [r,g,b]=hex.slice(1).match(/../g)!.map(v=>parseInt(v,16)) as [number,number,number],max=Math.max(r,g,b),min=Math.min(r,g,b);
+    if(max-min<24)continue; // neutre : graphite, titane, ivoire
+    const hue=max===r?((g-b)/(max-min)*60+360)%360:max===g?120+(b-r)/(max-min)*60:240+(r-g)/(max-min)*60;
+    assert.ok(hue<180||hue>250,`${hex} is blue (hue ${hue.toFixed(0)})`);
   }
 });
 test('resource pressure is bounded and not a health score or thermal threshold',()=>{

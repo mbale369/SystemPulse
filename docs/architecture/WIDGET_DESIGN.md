@@ -4,6 +4,31 @@
 > signaux de variation, le glisser sur toute la surface et une présélection visible
 > Oui pour le démarrage capsule seule : [comportement actuel et tests](../testing/MEASUREMENT_SIGNALS_2026-11-23.md).
 
+## Identité actuelle : X-Ray Black 3.0 (25 décembre 2026)
+
+Remplace la palette bleu nuit décrite plus bas, conservée comme historique.
+Source unique : `apps/desktop/src/theme.ts`, pour la capsule et le tableau de bord.
+
+| Rôle | Famille | Signal complémentaire |
+| --- | --- | --- |
+| Fond, surfaces | Graphite `#101011`, `#1b1b1d`, `#2c2c2e` | Reflet haut et contour, surfaces opaques |
+| Structure, CPU | Titanium | Tracé en tirets dans le graphique |
+| RAM, actions | Jade | Tracé plein, libellé |
+| GPU | Amethyst | Libellé |
+| Attention | Amber | Triangle et texte |
+| Critique | Copper éclairci | Triangle et texte |
+
+- Pas de Sapphire ni d'autre bleu, à la demande de Kiunda ; un test le vérifie.
+- Le mode clair garde les mêmes rôles sur des surfaces ivoire.
+- Tests : textes à 4,5:1 au moins et contours de contrôles à 3:1, sur les deux
+  surfaces. Ce n'est pas une certification WCAG.
+- Une hausse de mesure n'est pas une alerte : elle garde une couleur neutre.
+- Un relevé ne reconstruit pas les écrans Processus, Historique, Paramètres et
+  Intégration IA : recherche, tri, focus et survol sont conservés.
+- Langue et apparence suivent le système par défaut. Sous Linux, la langue vient
+  de la locale du système (`LANG`), lue au lancement ; `LANGUAGE` seul ne suffit pas.
+  Un changement de langue du PC demande donc de rouvrir la session.
+
 ## Périmètre confirmé le 23 novembre 2026
 
 Capsule ovale, priorités RAM et température CPU ; ouverture d'un panneau au clic,

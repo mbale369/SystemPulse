@@ -34,7 +34,7 @@ test('evaluated alerts notify only when new, not at startup or every refresh',()
   assert.equal(c.sample(sample(4,10),newReport,9000).audible,false);
 });
 test('trend text includes direction and units and never claims a hardware failure',()=>{
-  assert.equal(trendText({delta:2,direction:'up',unit:'points'},'fr'),'↑ +2.0 pts');
+  assert.equal(trendText({delta:2,direction:'up',unit:'points'},'fr'),'↑ +2,0 pts');
   assert.equal(trendText({delta:-2,direction:'down',unit:'celsius'},'en'),'↓ −2.0 °C');
   assert.equal(trendText(undefined,'fr'),'');
 });

@@ -52,7 +52,7 @@ desktop complet et un job Windows d'assemblage. Aucun lancement distant implicit
    capteurs absents, échec/reprise, suspension, diagnostics expirés, Unicode et
    espaces dans les chemins, arrêt propre et compte sans privilèges.
 6. Packaging/signature/installateur : qualification distincte. `bundle.active` reste false
-   par défaut ; overlay NSIS par utilisateur sur demande explicite.
+   par défaut ; `scripts/build-installer.py` produit l'installateur du système courant.
    Utiliser seulement des données fictives pour les tests de désinstallation.
 
 Le script navigateur existant reste dépendant d'un Playwright/Chrome local fourni

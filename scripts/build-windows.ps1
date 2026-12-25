@@ -1,7 +1,6 @@
 param(
     [string]$Output = "",
-    [switch]$SkipNpmCi,
-    [switch]$Installer
+    [switch]$SkipNpmCi
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -47,8 +46,8 @@ try {
         Invoke-Checked -Program 'cargo' -Arguments @('fmt','--manifest-path','src-tauri/Cargo.toml','--','--check')
         Invoke-Checked -Program 'cargo' -Arguments @('clippy','--manifest-path','src-tauri/Cargo.toml','--all-targets','--locked','--','-D','warnings')
         Invoke-Checked -Program 'cargo' -Arguments @('test','--locked','--manifest-path','src-tauri/Cargo.toml','--features','custom-protocol')
-        # Default is local portable assembly; optional NSIS can download its build
-        # toolchain. No installer is launched, no registry or startup entry written.
+        # Default is local portable assembly. The installer is made
+        # by scripts/build-installer.py. No registry or startup entry is written.
         Invoke-Checked -Program 'npm' -Arguments @('run','tauri','--','build','--no-bundle','--ci','--','--locked')
     } finally { Pop-Location }
     if (-not $Output) { $Output = Join-Path $Root ('artifacts/SystemPulse-windows-x64-' + [DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss-ffff')) }
@@ -62,22 +61,6 @@ try {
     Write-Metadata (Join-Path $Root 'apps/desktop/src-tauri/Cargo.toml') $DesktopMetadata
     Invoke-Checked -Program 'python' -Arguments @('scripts/package-windows.py','--desktop','apps/desktop/src-tauri/target/release/systempulse-desktop.exe','--mcp','target/release/systempulse-mcp.exe','--output',$Output,'--metadata',$HeadlessMetadata,'--metadata',$DesktopMetadata)
     Invoke-Checked -Program 'python' -Arguments @('scripts/test-mcp.py','--binary',(Join-Path $Output 'systempulse-mcp.exe'))
-    if ($Installer) {
-        $InstallerConfig = $Output + '-installer-config.json'
-        if (Test-Path $InstallerConfig) { throw 'Installer configuration already exists.' }
-        $Config = Get-Content (Join-Path $Root 'apps/desktop/src-tauri/tauri.windows-installer.json') -Raw | ConvertFrom-Json -AsHashtable
-        # Absolute source paths avoid ambiguity when the generated config lives
-        # outside src-tauri. The resulting installer includes all legal notices.
-        $Config.bundle.resources = @{}
-        $Config.bundle.resources[(Join-Path $Root 'target/release/systempulse-mcp.exe')] = 'systempulse-mcp.exe'
-        $Config.bundle.resources[(Join-Path $Output 'third-party')] = 'third-party'
-        $Config.bundle.resources[(Join-Path $Output 'DISTRIBUTION-NOTICE.txt')] = 'DISTRIBUTION-NOTICE.txt'
-        $Config.bundle.resources[(Join-Path $Output 'README-WINDOWS11.md')] = 'README-WINDOWS11.md'
-        [IO.File]::WriteAllText($InstallerConfig, ($Config | ConvertTo-Json -Depth 10), [Text.UTF8Encoding]::new($false))
-        Push-Location apps/desktop
-        try { Invoke-Checked -Program 'npm' -Arguments @('run','tauri','--','bundle','--config',$InstallerConfig,'--ci') }
-        finally { Pop-Location }
-    }
     Write-Host 'Local assembly complete. Windows 11 GUI/manual qualification remains required.'
 } finally {
     $env:CARGO_BUILD_JOBS = $PreviousBuildJobs

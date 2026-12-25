@@ -9,15 +9,15 @@ L'installation de cette phase utilise `--no-modify-path` :
 
 ```sh
 . "$HOME/.cargo/env"
-cd /home/kiunda/SystemPulse
+cd /home/kiunda/All_Projet/SystemPulse
 rustup show
 sh scripts/check.sh
 cargo run -p systempulse-cli --locked
 cargo run -p systempulse-mcp-server --locked
 ```
 
-Les deux binaires affichent uniquement un message de fondation sur stderr et
-quittent. Ils ne représentent pas une implémentation CLI/MCP.
+Le CLI écrit un relevé JSON par ligne. Le serveur MCP attend un client sur
+stdin/stdout et s'arrête après 15 s si aucun ne se connecte.
 Ouvrir ce dossier dans un éditeur existant ; configurer rust-analyzer depuis
 `~/.cargo/bin/rust-analyzer` si l'éditeur le prend en charge.
 
@@ -52,7 +52,7 @@ WebKit/GTK au socle headless.
 ### Lancer l'application pour voir le rendu
 
 ```sh
-cd /home/kiunda/SystemPulse/apps/desktop
+cd /home/kiunda/All_Projet/SystemPulse/apps/desktop
 export PATH="$HOME/.cargo/bin:$PATH"   # rustup a été installé avec --no-modify-path
 npm run tauri dev
 ```
@@ -71,7 +71,7 @@ est nécessaire pour `cargo check`, `cargo test`, `sh scripts/check.sh`.
 Alternative pour ne voir que l'interface web (données de démonstration) :
 
 ```sh
-cd /home/kiunda/SystemPulse/apps/desktop
+cd /home/kiunda/All_Projet/SystemPulse/apps/desktop
 npm run dev      # puis ouvrir http://127.0.0.1:1420
 ```
 
@@ -81,7 +81,7 @@ marquées **DÉMONSTRATION**.
 Pour un binaire autonome (sans serveur Vite) :
 
 ```sh
-cd /home/kiunda/SystemPulse/apps/desktop
+cd /home/kiunda/All_Projet/SystemPulse/apps/desktop
 npm run build                                   # remplit dist/
 cd src-tauri
 cargo build --release
@@ -91,6 +91,25 @@ cargo build --release
 La fenêtre a été ouverte et vérifiée sur cette machine (Wayland/GNOME). Le
 packaging (`.deb`, AppImage) et le démarrage sur Windows/macOS restent non
 qualifiés.
+
+## Connecter un assistant IA
+
+SystemPulse contient un serveur MCP (Model Context Protocol) : il permet à un assistant
+de lire vos mesures, sans rien pouvoir modifier.
+
+1. Dans SystemPulse, ouvrir **Intégration IA** et activer **Préparer la connexion MCP**.
+2. Choisir Codex ou Claude, puis **Copier la configuration**.
+3. La coller dans les réglages de l'assistant.
+
+Les noms des applications ne sont pas partagés par défaut. L'assistant peut envoyer les
+mesures à son fournisseur ; pour arrêter, retirer la configuration dans l'assistant.
+
+## Installer depuis les sources (Linux, sans sudo)
+
+```sh
+python3 scripts/build-installer.py
+python3 scripts/install-user.py
+```
 
 ## Pour venir de Python
 
@@ -105,8 +124,6 @@ qualifiés.
 
 ## Git
 
-Le répertoire .git fourni par l'environnement était vide et en lecture seule
-pour le bac à sable. L'initialisation autorisée hors bac à sable a réussi :
-branche `main`, aucun commit ni remote. Configuration globale conservée.
-L'identité sera à vérifier localement avant le premier commit autorisé ; aucune
-adresse personnelle n'est enregistrée dans la documentation.
+Branche principale `main`, remote `origin` sur GitHub. Vérifier la branche, le
+remote et l'identité avant tout commit ou push autorisé.
+Voir [publier une version](PUBLICATION.md).

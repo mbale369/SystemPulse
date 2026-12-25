@@ -1,5 +1,6 @@
 import {available,ratio,type Snapshot,type HealthReport} from './model.ts';
 import {widgetSummary} from './widget-model.ts';
+import {number} from './format.ts';
 import type {Language} from './i18n.ts';
 export interface Trend {delta:number;direction:'up'|'down'|'stable';unit:'points'|'celsius'|'bytes'}
 export interface ChangeEvent {key:string;delta:number;kind:'change'|'alert';at:number}
@@ -71,11 +72,11 @@ export function trendText(trend:Trend|undefined,language:Language):string{
   if(!trend||trend.direction==='stable')return '';
   const delta=trend.unit==='bytes'?Math.abs(trend.delta)/1024**3:Math.abs(trend.delta);
   const unit=trend.unit==='bytes'?'GiB':trend.unit==='celsius'?'°C':language==='fr'?'pts':'pp';
-  return `${trend.direction==='up'?'↑ +':'↓ −'}${delta.toFixed(1)} ${unit}`;
+  return `${trend.direction==='up'?'↑ +':'↓ −'}${number(delta,language,1)} ${unit}`;
 }
 export function changeText(frame:ChangeFrame,language:Language):string{
   return frame.events.slice(-2).map(e=>e.kind==='alert'?(language==='fr'?'Nouvelle alerte évaluée':'New evaluated alert'):
-    `${e.key==='temperature'?(language==='fr'?'Température CPU':'CPU temperature'):e.key.toUpperCase()} ${language==='fr'?(e.delta>0?'en hausse':'en baisse'):(e.delta>0?'increased':'decreased')} (${Math.abs(e.delta).toFixed(1)} ${e.key==='temperature'?'°C':language==='fr'?'points':'pp'})`).join(' · ');
+    `${e.key==='temperature'?(language==='fr'?'Température CPU':'CPU temperature'):e.key.toUpperCase()} ${language==='fr'?(e.delta>0?'en hausse':'en baisse'):(e.delta>0?'increased':'decreased')} (${number(Math.abs(e.delta),language,1)} ${e.key==='temperature'?'°C':language==='fr'?'points':'pp'})`).join(' · ');
 }
 export function decorateChanges(root:HTMLElement,frame:ChangeFrame,language:Language){
   for(const node of root.querySelectorAll<HTMLElement>('[data-measure-key]')){

@@ -249,12 +249,23 @@ impl Backend for NativeBackend {
         }
         if let Some(networks) = &mut self.networks {
             networks.refresh(true);
-            let total_rx = networks
+            // La boucle locale est du trafic interne : elle ne traverse aucun réseau.
+            let external: Vec<_> = networks
                 .iter()
-                .fold(0u64, |acc, (_, n)| acc.saturating_add(n.total_received()));
-            let total_tx = networks.iter().fold(0u64, |acc, (_, n)| {
-                acc.saturating_add(n.total_transmitted())
-            });
+                .filter(|(name, n)| {
+                    !is_loopback(
+                        &name.to_string_lossy(),
+                        n.ip_networks().iter().map(|ip| ip.addr),
+                    )
+                })
+                .map(|(_, n)| n)
+                .collect();
+            let total_rx = external
+                .iter()
+                .fold(0u64, |acc, n| acc.saturating_add(n.total_received()));
+            let total_tx = external
+                .iter()
+                .fold(0u64, |acc, n| acc.saturating_add(n.total_transmitted()));
             snap.network.received_bytes =
                 available("network.received", total_rx as f64, Unit::Bytes);
             snap.network.transmitted_bytes =
@@ -264,18 +275,18 @@ impl Backend for NativeBackend {
                 if elapsed > 0.0 {
                     snap.network.receive_bytes_per_second = available(
                         "network.receive_rate",
-                        networks
+                        external
                             .iter()
-                            .fold(0u64, |acc, (_, n)| acc.saturating_add(n.received()))
+                            .fold(0u64, |acc, n| acc.saturating_add(n.received()))
                             as f64
                             / elapsed,
                         Unit::BytesPerSecond,
                     );
                     snap.network.transmit_bytes_per_second = available(
                         "network.transmit_rate",
-                        networks
+                        external
                             .iter()
-                            .fold(0u64, |acc, (_, n)| acc.saturating_add(n.transmitted()))
+                            .fold(0u64, |acc, n| acc.saturating_add(n.transmitted()))
                             as f64
                             / elapsed,
                         Unit::BytesPerSecond,
@@ -340,6 +351,10 @@ impl Backend for NativeBackend {
         snap.collector.state = "running".into();
         Ok(snap)
     }
+}
+/// Boucle locale, reconnue par son adresse ou, sans adresse, par son nom Unix.
+fn is_loopback(name: &str, mut addresses: impl Iterator<Item = std::net::IpAddr>) -> bool {
+    (cfg!(unix) && matches!(name, "lo" | "lo0")) || addresses.any(|ip| ip.is_loopback())
 }
 /// Noms affichés comme données, sans caractères de contrôle ni arguments.
 pub fn sanitize_name(name: &str) -> String {
@@ -496,6 +511,15 @@ mod tests {
         let name = sanitize_name(&format!("hello\n\u{0}{}", "x".repeat(200)));
         assert_eq!(name.chars().count(), 80);
         assert!(!name.chars().any(char::is_control));
+    }
+    #[test]
+    fn only_loopback_traffic_is_excluded() {
+        let ip = |text: &str| text.parse::<std::net::IpAddr>().expect("address");
+        assert!(is_loopback("loop", [ip("127.0.0.1")].into_iter()));
+        assert!(is_loopback("loop", [ip("::1")].into_iter()));
+        assert_eq!(is_loopback("lo", std::iter::empty()), cfg!(unix));
+        assert!(!is_loopback("wlp3s0", [ip("192.168.1.2")].into_iter()));
+        assert!(!is_loopback("lora0", std::iter::empty()));
     }
     #[test]
     fn capability_policy_never_promises_unimplemented_sensors() {

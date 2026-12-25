@@ -23,10 +23,13 @@ Le pic RAM global n'a pas été mesuré. La compilation principale a pris enviro
 
 ## Nouvelle identité graphique
 
-Source : `apps/desktop/app-icon-power.svg`. Un processeur sombre, une impulsion
-cyan/menthe/violet et un éclair évoquent la puissance surveillée et maîtrisée.
+Source : `apps/desktop/app-icon-power.svg`. Une seule ligne de pouls jade sur une tuile
+graphite (X-Ray Black, 25 décembre 2026) : le pouls de la machine, lisible à 24 px.
+Dans la barre du bureau, l'icône apparaît si `StartupWMClass` est égal au nom de
+l'exécutable, `systempulse-desktop` : c'est le nom annoncé par la fenêtre.
 Génération locale avec le CLI Tauri existant vers `src-tauri/icons-power` :
-PNG, ICO et ICNS. Ancienne source et anciennes icônes conservées.
+PNG, ICO et ICNS. Garder seulement les formats cités dans `tauri.conf.json` ; la
+commande crée aussi des icônes Android, iOS et Windows Store, inutiles ici.
 L'aperçu PNG 256 × 256 a été lu et vérifié visuellement.
 
 ## Commandes et contrôles réellement exécutés

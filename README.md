@@ -1,100 +1,73 @@
+<div align="center">
+<img src="apps/desktop/app-icon-power.svg" width="96" alt="">
+
 # SystemPulse
 
-Windows 11 x64 : [guide de compilation, distribution de test et qualification](docs/development/WINDOWS11.md).
-La qualification Windows réelle reste requise ; les capteurs CPU thermique,
-GPU et batterie ne sont pas pris en charge par le backend Windows actuel.
+**Voyez en un coup d'œil si votre ordinateur va bien.**
+</div>
 
-Outil open source de surveillance de santé système : CPU, mémoire, GPU,
-stockage, réseau, batterie, processus et diagnostics explicables.
+Votre ordinateur ralentit ou chauffe ? SystemPulse affiche la mémoire, le processeur,
+la température et l'espace disque avec des mots simples. S'il y a un problème, il vous
+dit quoi faire.
 
-Rust pour le cœur et les interfaces headless (CLI, MCP), Tauri 2 + TypeScript
-pour l'application graphique.
+![Tableau de bord de SystemPulse, avec une alerte « Mémoire presque pleine »](docs/images/tableau-de-bord.png)
 
-## État réel
+- **Gratuit, sans compte.** Vos mesures restent sur votre ordinateur.
+- **Sans danger.** SystemPulse observe : il ne ferme et ne supprime rien.
+- **En français et en anglais**, clair ou sombre, comme votre ordinateur.
 
-La Phase 01 (fondations) est terminée. La Phase 02 (V1) est **en cours** : les
-composants principaux sont écrits et testés, mais la V1 n'est pas déclarée livrée.
+## Installer
 
-| Composant | État |
-| --- | --- |
-| Workspace Rust, 7 crates | Compile, Clippy et tests verts sous Linux |
-| Collecteur CPU/RAM/disques/réseau | Fonctionnel sur Linux, validé par collecte réelle |
-| Diagnostics à hystérésis | Fonctionnel, testé |
-| Historique SQLite | Écrit et testé, **non branché** à la CLI/GUI/MCP |
-| Serveur MCP stdio, 10 outils lecture seule | Fonctionnel, testé sur protocole réel |
-| CLI JSONL | Fonctionnel, testé |
-| Interface Tauri + TypeScript | Compile, 6 vues validées en navigateur |
-| Windows / macOS | Non exécutés |
+| Votre ordinateur | 1. Téléchargez | 2. Installez |
+| --- | --- | --- |
+| **Windows** 10 ou 11 | [**SystemPulse-Windows.exe**](https://github.com/mbale369/SystemPulse/releases/latest/download/SystemPulse-Windows.exe) | Double-cliquez sur le fichier, puis sur **Suivant**. |
+| **Mac** | [**SystemPulse-macOS.dmg**](https://github.com/mbale369/SystemPulse/releases/latest/download/SystemPulse-macOS.dmg) | Ouvrez le fichier, puis glissez SystemPulse dans **Applications**. |
+| **Linux** (Ubuntu, Debian, Mint) | [**SystemPulse-Linux.deb**](https://github.com/mbale369/SystemPulse/releases/latest/download/SystemPulse-Linux.deb) | Double-cliquez sur le fichier, puis sur **Installer**. |
 
-Preuves et limites : [rapport de tests V1](docs/testing/V1_TEST_REPORT.md).
+Ensuite, ouvrez **SystemPulse** comme n'importe quelle application.
 
-Suivi actuel : [correctifs et audits de sécurité](docs/testing/SECURITY_FOLLOWUP_2026-11-23.md),
-[matrice de portabilité](docs/development/PORTABILITY.md) et
-[préparation GitHub sans push](docs/development/GITHUB_PREPARATION.md).
-Les tests fonctionnels passent. Les vulnérabilités traitées, le rétroportage glib
-et les deux avis de maintenance encore ouverts sont décrits dans le
-[rapport de remédiation actuel](docs/testing/SECURITY_REMEDIATION_2026-11-23.md).
+<details>
+<summary><b>Un message de sécurité s'affiche ?</b></summary>
 
-### Capsule de surveillance locale
+SystemPulse n'a pas encore de signature payante : Windows et macOS ne reconnaissent donc
+pas son auteur. Continuez seulement si le fichier vient de cette page.
 
-Une capsule ovale privilégie RAM et température CPU. Un clic déploie CPU/GPU,
-les consommateurs observés et la préparation MCP Claude/Codex, sans connecter
-automatiquement d'agent. Le dashboard et la capsule partagent le même collecteur.
-Le démarrage de la capsule seule à la connexion est proposé avec Oui présélectionné
-dans une question visible et désactivable de l'installateur utilisateur ; aucun
-consentement n'est déduit d'une entrée non interactive absente.
-[Conception, couleurs et limites natives](docs/architecture/WIDGET_DESIGN.md).
-Voir aussi le [rapport de tests du widget](docs/testing/WIDGET_TEST_REPORT_2026-11-23.md).
+- **Windows :** cliquez sur **Informations complémentaires**, puis **Exécuter quand même**.
+- **Mac :** fermez le message, puis ouvrez **Réglages Système → Confidentialité et
+  sécurité** et cliquez sur **Ouvrir quand même**.
+- **Linux :** si le double-clic ne fait rien, ouvrez un terminal dans le dossier du
+  fichier et tapez `sudo apt install ./SystemPulse-Linux.deb`.
+</details>
 
-Dernier lot : [variations visibles, sons discrets, glisser et autostart](docs/testing/MEASUREMENT_SIGNALS_2026-11-23.md).
+## Utiliser
 
-## Développement
+![Capsule de SystemPulse](docs/images/capsule.png)
 
-```sh
-cd /home/kiunda/SystemPulse
-. "$HOME/.cargo/env"
-cargo check --workspace --locked
-cargo test --workspace --locked
-sh scripts/check.sh
-```
+Cette petite capsule s'affiche à l'écran.
 
-Frontend :
+- **Cliquez** dessus pour voir les détails.
+- **Glissez-la** pour la déplacer.
+- Cliquez sur **Tableau de bord** pour tout voir.
 
-```sh
-cd apps/desktop
-npm install       # première fois seulement
-npm run check     # tsc --noEmit
-npm test          # tests du modèle TypeScript
-npm run build
-```
+**Désinstaller :** comme toute autre application, depuis les réglages de votre ordinateur.
 
-App native :
+## Ce qui est mesuré
 
-```sh
-cd apps/desktop/src-tauri
-cargo check
-```
+| | Linux | Windows | Mac |
+| --- | :-: | :-: | :-: |
+| Mémoire, processeur, disques, réseau, applications | ✅ | ✅ | ✅ |
+| Température du processeur | ✅ selon le matériel | ❌ | selon le matériel |
+| Carte graphique et batterie | ✅ selon le matériel | ❌ | ❌ |
 
-### Voir l'interface
+Version d'essai : utilisée au quotidien sous Linux, encore peu essayée sous Windows et Mac.
+Un souci ? [Signalez-le ici](https://github.com/mbale369/SystemPulse/issues).
 
-```sh
-cd /home/kiunda/SystemPulse/apps/desktop
-export PATH="$HOME/.cargo/bin:$PATH"   # requis sur cette machine
-npm run tauri dev                      # fenêtre native + collecte réelle
-# ou
-npm run dev                            # navigateur sur 127.0.0.1:1420 (démonstration)
-```
+## Pour aller plus loin
 
-`cargo` n'est pas dans le `PATH` par défaut ici (rustup installé avec
-`--no-modify-path`) : sans cet `export`, `npm run tauri dev` échoue sur
-`cargo metadata`. Détails : [installation](docs/development/README.md).
+- [Connecter un assistant IA (Claude, Codex)](docs/development/README.md#connecter-un-assistant-ia),
+  en lecture seule
+- [Compiler et contribuer](docs/development/README.md) · [Architecture](docs/architecture/README.md) ·
+  [Sécurité](docs/security/README.md) · [Publier une version](docs/development/PUBLICATION.md)
 
-Rust stable est géré par `rust-toolchain.toml`. Conserver `Cargo.lock` et
-`package-lock.json`. Voir [installation](docs/development/README.md),
-[architecture](docs/architecture/README.md),
-[rapport environnement](docs/development/ENVIRONMENT_REPORT.md),
-[plan V1](docs/development/V1_IMPLEMENTATION_PLAN.md) et
-[contribution](CONTRIBUTING.md).
-
-Licence en attente de validation par Kiunda : aucune licence open source n'est
-encore accordée. Ne pas publier ni distribuer avant ce choix.
+**Licence :** pas encore choisie. Vous pouvez utiliser SystemPulse, mais sa réutilisation
+ou sa redistribution ne sont pas encore autorisées.

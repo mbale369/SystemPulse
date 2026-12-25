@@ -1,10 +1,6 @@
 import {available,ratio,safeText,isMetric,type Snapshot,type HealthReport} from './model.ts';
 
-// Opaque surfaces: measured contrast must not depend on the desktop wallpaper.
-export const widgetPalettes = {
-  dark: {surface:'#111c2b',card:'#19283a',text:'#edf4ff',muted:'#b1c0d2',accent:'#73d9ca',gpu:'#a9c7ff',warning:'#ffcf80',critical:'#ff9cab',border:'#71849b'},
-  light:{surface:'#f5f8fc',card:'#e8eff6',text:'#14283d',muted:'#475d73',accent:'#0b655f',gpu:'#335fa8',warning:'#865000',critical:'#a7193c',border:'#718198'},
-} as const;
+export {palettes as widgetPalettes} from './theme.ts';
 export type Pressure = 'unknown'|'measured'|'elevated'|'high';
 export function pressure(value:number|null):Pressure {
   if(value===null||!Number.isFinite(value)||value<0||value>100)return 'unknown';

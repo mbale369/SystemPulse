@@ -6,7 +6,7 @@ d'une consultation documentaire.
 
 ## ADR 01 — Tauri séparé du workspace headless
 
-Décision : conserver les six crates métier et isoler le projet Tauri dans
+Décision : conserver les sept crates métier et isoler le projet Tauri dans
 apps/desktop/src-tauri. Alternative : membre obligatoire du workspace, rejetée
 car les commandes CLI/MCP imposeraient WebKit/GTK aux environnements headless.
 Tauri 2 est imposé par le besoin ; Electron ajouterait un navigateur embarqué
@@ -47,7 +47,8 @@ remontées. Pas de base cloud. Le chiffrement disque demeure responsabilité OS.
 
 ## ADR 05 — SDK officiel MCP, stdio et partage minimal
 
-rmcp 3.8.0, comparé à un parseur JSON-RPC artisanal : le SDK gère compatibilité,
+rmcp (3.8.0 à la décision, 3.9.0 depuis le correctif RUSTSEC-2026-0462),
+comparé à un parseur JSON-RPC artisanal : le SDK gère compatibilité,
 transport et messages standards, réduit les écarts de protocole. Aucun HTTP.
 La spécification latest consultée est 2026-07-28 et conserve des règles de
 compatibilité avec les anciennes sessions initialize. La version réellement

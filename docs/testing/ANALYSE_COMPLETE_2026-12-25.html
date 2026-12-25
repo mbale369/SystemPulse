@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SystemPulse — analyse complète du 25 décembre 2026</title>
+<style>
+:root{color-scheme:dark;--bg:#101011;--s:#1b1b1d;--r:#2c2c2e;--t:#e8e6df;--m:#b5b5b1;--sap:#649cf0;--sapl:#c4dfff;--jad:#64b8a0;--jadl:#c9f4df;--amb:#d8a45d;--ambl:#ffe4b5;--tit:#adb8c1;--cop:#cb8068;--copl:#ffd3bd}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 25% 0,#292929,#101011 65%) fixed,#101011;color:var(--t);font:17px/1.6 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:32px 16px 64px}
+h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.2;margin:0 0 8px}
+h2{margin:48px 0 8px;font-size:1.45rem}h3{margin:0 0 6px;font-size:1.1rem}
+p{margin:8px 0}.m{color:var(--m)}
+a{color:var(--sapl)}code{background:var(--r);padding:1px 5px;border-radius:4px;font-size:.88em;overflow-wrap:anywhere}
+.item{background:var(--s);border:1px solid var(--r);border-radius:10px;padding:16px 18px;margin:14px 0}
+.tag{display:inline-block;border:1px solid;border-radius:5px;padding:0 8px;font-size:.8rem;font-weight:600;margin-right:6px}
+.p1{color:var(--copl);border-color:var(--cop)}.p2{color:var(--ambl);border-color:var(--amb)}.p3{color:var(--tit);border-color:var(--tit)}
+.ok{color:var(--jadl)}.ko{color:var(--copl)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--r);vertical-align:top}
+button{background:var(--r);color:var(--t);border:1px solid var(--tit);border-radius:7px;padding:9px 16px;font:inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--sap);outline-offset:2px}
+summary{cursor:pointer;padding:6px 0;color:var(--sapl)}
+svg{width:100%;min-width:640px;height:auto;display:block}
+.node .shell{fill:url(#shell);stroke:var(--tit);stroke-opacity:.55;transition:stroke .5s,stroke-opacity .5s}
+.node text{fill:var(--t);font:600 15px system-ui}.node .sub{fill:var(--m);font:13px system-ui}
+.node .core{fill:var(--sap);opacity:.15;transition:opacity .5s}
+.node.on .shell{stroke:var(--sapl);stroke-opacity:1;stroke-width:2}.node.on .core{opacity:.8}
+.node.off .shell{stroke:var(--amb);stroke-dasharray:6 5}
+.link{stroke:var(--tit);stroke-opacity:.4;stroke-width:2;fill:none}.link.off{stroke:var(--amb);stroke-dasharray:6 5}
+#caption{min-height:5.2em}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body><main>
+<h1>SystemPulse — analyse complète</h1>
+<p class="m">25 décembre 2026 · branche <code>codex/sauvegarde-2026-12-02</code>, commit <code>d79b019</code> · Linux uniquement. Analyse faite avant toute modification du code.</p>
+<p class="item"><strong class="ok">Suite du même jour :</strong> le lot « Réparer » a été appliqué (contrôles, sortie du CLI, boucle locale <code>lo</code>, documentation). Les constats ci-dessous décrivent l'état <em>avant</em> ce lot ; les autres points restent ouverts.</p>
+<p class="item"><strong class="ok">Refonte visuelle du même jour :</strong> GPU, batterie et réseau sont maintenant affichés dans le tableau de bord, et les alertes sont traduites. Les outils MCP réseau et batterie, les seuils réglables et l'acquittement restent à faire.</p>
+
+<p><strong>L'essentiel :</strong> la base est solide et prudente. Le principal manque n'est pas la collecte : plusieurs mesures sont déjà lues, mais elles n'arrivent pas jusqu'à l'écran ni jusqu'à l'agent IA. Avant d'ajouter des fonctions, il faut réparer deux contrôles, clarifier le dépôt public et corriger l'historique.</p>
+
+<h2>Le trajet d'une mesure</h2>
+<p>Exemple avec le GPU (la puce graphique). Avancez étape par étape pour voir où l'information se perd. <span class="m">Schéma illustratif, pas une simulation ; les valeurs citées viennent de l'essai du 25 décembre.</span></p>
+<div class="item">
+<div class="scroll"><svg viewBox="0 0 960 300" role="img" aria-label="Trajet : capteurs, platforms, collector, alerts, puis interface, MCP et CLI. Le crate history est isolé.">
+<defs><linearGradient id="shell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a4d50" stop-opacity=".75"/><stop offset=".5" stop-color="#26272a" stop-opacity=".7"/><stop offset="1" stop-color="#17181a"/></linearGradient></defs>
+<path class="link" d="M170 150H210M370 150H410M570 150H610M570 135C595 90 720 60 770 50M730 150H770M570 165C595 215 720 245 770 250"/>
+<path class="link off" d="M490 190V228"/>
+<g class="node" data-n="0"><rect class="shell" x="20" y="110" width="150" height="80" rx="10"/><rect class="core" x="28" y="118" width="6" height="64" rx="3"/><text x="44" y="146">Linux</text><text class="sub" x="44" y="168">capteurs</text></g>
+<g class="node" data-n="1"><rect class="shell" x="210" y="110" width="160" height="80" rx="10"/><rect class="core" x="218" y="118" width="6" height="64" rx="3"/><text x="234" y="146">platforms</text><text class="sub" x="234" y="168">lit et valide</text></g>
+<g class="node" data-n="2"><rect class="shell" x="410" y="110" width="160" height="80" rx="10"/><rect class="core" x="418" y="118" width="6" height="64" rx="3"/><text x="434" y="146">collector</text><text class="sub" x="434" y="168">cadence, cache</text></g>
+<g class="node" data-n="3"><rect class="shell" x="610" y="110" width="120" height="80" rx="10"/><rect class="core" x="618" y="118" width="6" height="64" rx="3"/><text x="634" y="146">alerts</text><text class="sub" x="634" y="168">5 règles</text></g>
+<g class="node" data-n="4"><rect class="shell" x="770" y="15" width="170" height="70" rx="10"/><rect class="core" x="778" y="23" width="6" height="54" rx="3"/><text x="794" y="46">Interface</text><text class="sub" x="794" y="67">capsule, tableau</text></g>
+<g class="node" data-n="5"><rect class="shell" x="770" y="115" width="170" height="70" rx="10"/><rect class="core" x="778" y="123" width="6" height="54" rx="3"/><text x="794" y="146">MCP</text><text class="sub" x="794" y="167">agent IA</text></g>
+<g class="node"><rect class="shell" x="770" y="215" width="170" height="70" rx="10"/><text x="794" y="246">CLI</text><text class="sub" x="794" y="267">terminal, JSON</text></g>
+<g class="node off" data-n="6"><rect class="shell" x="410" y="228" width="160" height="60" rx="10"/><text x="434" y="253">history</text><text class="sub" x="434" y="274">non branché</text></g>
+</svg></div>
+<p id="caption" role="status"></p>
+<button id="prev" type="button">Précédent</button> <button id="next" type="button">Suivant</button>
+<details><summary>Version texte de toutes les étapes</summary><ol id="all"></ol></details>
+</div>
+
+<h2>Ce qui a été contrôlé</h2>
+<div class="scroll"><table>
+<tr><th>Contrôle</th><th>Résultat</th></tr>
+<tr><td><code>sh scripts/check.sh</code></td><td><strong class="ko">ÉCHEC</strong> : 2 tests du CLI. Cause : cache de compilation gardant l'ancien chemin, pas le code</td></tr>
+<tr><td>Tests Rust dans un cache neuf</td><td><strong class="ok">RÉUSSI</strong> : 38 tests</td></tr>
+<tr><td>Application Tauri : format, Clippy, tests</td><td><strong class="ok">RÉUSSI</strong> : 6 tests</td></tr>
+<tr><td>TypeScript : types et tests</td><td><strong class="ok">RÉUSSI</strong> : 26 tests</td></tr>
+<tr><td>Tests Python</td><td><strong class="ok">RÉUSSI</strong> : 19 tests</td></tr>
+<tr><td>Serveur MCP réel, suite étendue, binaire optimisé</td><td><strong class="ok">RÉUSSI</strong> en 36,7 s</td></tr>
+<tr><td>Navigateur, capsule</td><td><strong class="ok">RÉUSSI</strong></td></tr>
+<tr><td>Navigateur, tableau de bord</td><td><strong class="ko">ÉCHEC</strong> : le test attend du français, la page suit la langue du navigateur. RÉUSSI sur une copie forcée en français</td></tr>
+</table></div>
+
+<h2>Priorité 1 — à traiter d'abord</h2>
+
+<div class="item"><h3><span class="tag p1">P1 · décision</span>Le dépôt GitHub est public, sans licence</h3>
+<p>Le README demande de ne pas publier avant le choix de la licence, mais <code>mbale369/SystemPulse</code> est public. Sans licence, les autres peuvent lire le code, mais n'ont pas de droit clair de le réutiliser. Six fichiers contiennent aussi votre chemin personnel, et un rapport décrit votre machine en détail.</p>
+<p><strong>Proposition :</strong> soit le repasser en privé, soit choisir une licence et relire les rapports. Le balayage rapide par mots-clés n'a montré aucun secret ; ce n'est pas un audit complet.</p></div>
+
+<div class="item"><h3><span class="tag p1">P1</span>La version installée est ancienne et non optimisée</h3>
+<p>La capsule en marche date du 23 novembre : elle n'a pas les corrections MCP du 25 novembre. L'installateur copie en dur <code>target/debug</code>, la version de développement : 197 Mio pour l'application et 56 Mio pour le MCP.</p>
+<p><strong>Proposition :</strong> construire en mode <code>release</code> (version optimisée), l'utiliser dans <code>scripts/install-user.py</code>, puis réinstaller avec votre accord.</p></div>
+
+<div class="item"><h3><span class="tag p1">P1 avant branchement</span>Une erreur d'horloge peut effacer l'historique</h3>
+<p>Reproduit sur une base en mémoire : 5 mesures, puis une seule mesure datée 30 jours trop tard. Les 5 mesures disparaissent. Quand l'heure est corrigée, les nouvelles sont refusées jusqu'à rattraper cette date.</p>
+<p>Aucune donnée réelle n'est touchée aujourd'hui, car ce module n'est branché nulle part. <strong>Proposition :</strong> détecter un saut anormal avec l'horloge monotone (qui ne recule jamais), ne rien effacer dans ce cas, et prévenir l'utilisateur. <code>crates/history/src/lib.rs:244</code></p></div>
+
+<div class="item"><h3><span class="tag p1">P1 · rapide</span>Les contrôles ne protègent plus complètement</h3>
+<p><code>check.sh</code> échoue depuis le déplacement du dossier et ne lance ni TypeScript, ni Python, ni les tests Tauri, ni le MCP, ni les tests navigateur. C'est ainsi que l'échec du tableau de bord est passé inaperçu. La CI (vérification automatique sur GitHub) est uniquement manuelle.</p>
+<p><strong>Proposition :</strong> recompiler le test du CLI, ajouter <code>locale:'fr-FR'</code> dans <code>browser.mjs</code>, puis regrouper tous les contrôles dans <code>check.sh</code>.</p></div>
+
+<h2>Priorité 2 — valeur et fiabilité</h2>
+
+<div class="item"><h3><span class="tag p2">P2 · meilleur gain</span>Afficher ce qui est déjà mesuré</h3>
+<p>Le collecteur a lu un GPU à 8 % et une batterie à 98 %, mais le tableau de bord affiche seulement « 1 · Non mesuré » (<code>view.ts:37</code>). Le réseau n'apparaît nulle part dans l'interface. Le MCP n'a aucun outil réseau ni batterie.</p>
+<p><strong>Proposition :</strong> panneaux GPU, batterie (avec usure : 40,1 Wh sur 45,7 Wh à l'origine) et réseau, plus deux outils MCP.</p></div>
+
+<div class="item"><h3><span class="tag p2">P2</span>Le trafic réseau compte aussi la machine qui se parle à elle-même</h3>
+<p>Toutes les interfaces sont additionnées, y compris <code>lo</code>, le circuit interne de la machine. Avec Docker ou un VPN, un même trafic peut être compté deux fois.</p>
+<p><strong>Proposition :</strong> exclure <code>lo</code> et présenter les interfaces virtuelles à part. <code>crates/platforms/src/lib.rs:252</code></p></div>
+
+<div class="item"><h3><span class="tag p2">P2</span>Des alertes en partie inactives</h3>
+<p>L'alerte de température ne peut jamais se déclencher : aucun seuil n'est défini et aucun réglage ne permet d'en mettre un. L'état « critique » n'est jamais produit. L'acquittement (dire « j'ai vu ») existe, mais aucun bouton ne l'appelle. L'alerte disque ne dit pas quel volume est plein. Les textes restent en français dans l'interface anglaise.</p>
+<p>Côté MCP, <code>get_system_health</code>, <code>get_active_alerts</code> et <code>get_optimization_advice</code> renvoient le même contenu.</p>
+<p><strong>Proposition :</strong> seuils réglables et enregistrés, volume identifié, bouton d'acquittement, textes traduits par identifiant, trois réponses MCP réellement distinctes.</p></div>
+
+<div class="item"><h3><span class="tag p2">P2</span>Lire les processus seulement quand on les regarde</h3>
+<p>Pour 9 relevés, le CLI optimisé a consommé 0,70 s de processeur avec les processus, contre 0,03 s sans. L'application lit pourtant toute la liste à chaque relevé, même capsule repliée. La version installée a utilisé en moyenne environ 1,8 % d'un cœur sur 12 h.</p>
+<p class="m">Mesure unique, lancée en parallèle d'autres essais : c'est un ordre de grandeur, à refaire avant et après correction.</p></div>
+
+<div class="item"><h3><span class="tag p2">P2 · rapide</span>Le CLI plante si sa sortie est coupée</h3>
+<p>Reproduit : <code>systempulse --count 3 | head -1</code> provoque une panique Rust (arrêt brutal, code 101). <strong>Proposition :</strong> utiliser <code>writeln!</code> et quitter proprement. <code>crates/cli/src/main.rs:54</code></p></div>
+
+<div class="item"><h3><span class="tag p2">P2</span>Pas de reprise si le collecteur ne démarre pas</h3>
+<p>Constaté à la lecture, non reproduit : dans l'application comme dans le MCP, un échec à l'initialisation arrête définitivement le thread de collecte. Il faut relancer le programme. <strong>Proposition :</strong> réessayer avec un délai croissant et afficher la cause.</p></div>
+
+<div class="item"><h3><span class="tag p2">P2</span>Température et puissance du GPU AMD</h3>
+<p>Elles sont annoncées « non prises en charge », alors que Linux les fournit sur cette machine (54 °C et 7 W au moment du relevé), en lecture simple et sans privilège.</p></div>
+
+<h2>Priorité 3 — entretien</h2>
+<ul>
+<li>Documentation dépassée : ancien chemin <code>/home/kiunda/SystemPulse</code> dans 4 fichiers, « aucun remote » alors qu'il existe, sécurité encore décrite en « Phase 01 ».</li>
+<li>70 icônes Android et iOS suivies par Git, pour une application de bureau.</li>
+<li>Code TypeScript très compact, avec de longues lignes : un formateur faciliterait les relectures.</li>
+<li>Profil de collecte oublié à chaque redémarrage.</li>
+<li>Environ 11,7 Gio de caches et d'anciennes installations. À trier ensemble ; rien n'a été supprimé.</li>
+</ul>
+
+<h2>Ordre conseillé</h2>
+<ol>
+<li><strong>Réparer</strong> : contrôles, sortie du CLI, interface <code>lo</code>, documentation.</li>
+<li><strong>Montrer</strong> : GPU, batterie et réseau dans l'interface et le MCP.</li>
+<li><strong>Alerter</strong> : seuils, volume, acquittement, traduction.</li>
+<li><strong>Mémoriser</strong> : corriger l'horloge, puis brancher l'historique, désactivé par défaut.</li>
+<li><strong>Livrer</strong> : version optimisée, installateur, CI, puis essai réel sous Windows.</li>
+</ol>
+
+<h2>Points forts à préserver</h2>
+<p>Une mesure absente n'est jamais remplacée par zéro. Le MCP est en lecture seule et refuse les noms de processus par défaut. Aucun code <code>unsafe</code> dans le projet. Les durées et les tailles sont bornées. Les rapports disent honnêtement ce qui n'est pas testé.</p>
+
+<h2>Limites de cette analyse</h2>
+<p>Pas d'essai sous Windows ou macOS, pas d'essai d'endurance, pas de nouvel audit des vulnérabilités (les outils ne sont pas installés ; le dernier date du 25 novembre). La fenêtre native n'a pas été pilotée. <code>vendor/glib-0.18.5</code>, code tiers, n'a pas été relu. Le projet voisin <code>Projet_WeKa</code> n'a pas été analysé.</p>
+
+<details><summary>Petit lexique</summary>
+<ul>
+<li><strong>MCP</strong> (Model Context Protocol) : le langage commun qui permet à un agent IA de demander une mesure à SystemPulse.</li>
+<li><strong>CLI</strong> (Command Line Interface) : le programme utilisé dans le terminal.</li>
+<li><strong>Crate</strong> : un module Rust. Le socle en compte sept.</li>
+<li><strong>CI</strong> (Continuous Integration) : les vérifications lancées par GitHub.</li>
+<li><strong>Debug / release</strong> : version de développement, lourde ; version optimisée pour l'usage réel.</li>
+</ul></details>
+</main>
+<script>
+const steps=[
+ [0,"Linux publie la charge du GPU dans un petit fichier système."],
+ [1,"platforms lit ce fichier et vérifie la valeur : 8 %, disponible et valide."],
+ [2,"collector range la mesure dans un instantané, avec sa date et son âge. Tout va bien jusqu'ici."],
+ [3,"alerts évalue cinq règles : processeur, mémoire, swap, disque, température. Aucune ne concerne le GPU, et celle de température est inactive faute de seuil."],
+ [4,"La capsule affiche bien la charge. Le tableau de bord, lui, affiche « 1 · Non mesuré » : l'information se perd ici."],
+ [5,"Le MCP transmet la charge du GPU. En revanche, il n'a aucun outil pour le réseau et la batterie, pourtant collectés."],
+ [6,"history saurait garder une trace du processeur et de la mémoire, mais aucun programme ne l'utilise. À la fermeture, le graphique est perdu."]];
+const $=id=>document.getElementById(id);let i=0;
+for(const [,text] of steps){const li=document.createElement('li');li.textContent=text;$('all').append(li);}
+function show(){document.querySelectorAll('.node').forEach(n=>n.classList.toggle('on',Number(n.dataset.n)===steps[i][0]));
+ const box=document.querySelector('.scroll'),r=document.querySelector('.node.on').getBoundingClientRect(),v=box.getBoundingClientRect();box.scrollLeft+=r.left+r.width/2-v.left-v.width/2;
+ $('caption').textContent=`Étape ${i+1} sur ${steps.length}. ${steps[i][1]}`;$('prev').disabled=i===0;$('next').disabled=i===steps.length-1;}
+$('prev').addEventListener('click',()=>{i--;show();if($('prev').disabled)$('next').focus();});
+$('next').addEventListener('click',()=>{i++;show();if($('next').disabled)$('prev').focus();});
+show();
+</script>
+</body></html>

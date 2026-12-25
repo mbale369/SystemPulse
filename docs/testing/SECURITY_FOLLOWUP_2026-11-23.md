@@ -108,7 +108,7 @@ gitleaks dir --config .gitleaks.toml --redact=100 --timeout 60 .
 ## Portabilité et suites ouvertes
 
 Voir [PORTABILITY.md](../development/PORTABILITY.md) et
-[préparation GitHub](../development/GITHUB_PREPARATION.md).
+[publication GitHub](../development/PUBLICATION.md).
 Les trois cibles sont préparées, **Windows/macOS ne sont toujours pas exécutés**.
 Un runner Windows Server ne qualifie pas Windows 11, et cette machine Linux ne
 qualifie pas automatiquement Ubuntu 24.04. ACL Windows, compléments matériels,

@@ -42,9 +42,8 @@ Le serveur MCP reste un processus headless distinct, lancé par le client IA.
 Il ne lit pas le cache de la GUI. La préparation MCP affiche les limites Windows,
 ne modifie aucun client et n'active pas le partage des processus.
 
-Assemblage Windows x64 et installateur de test opt-in :
-[guide Windows 11](../../docs/development/WINDOWS11.md). Le packaging reste
-désactivé par défaut ; l'overlay NSIS est appliqué seulement sur demande.
+Installateurs `.deb`, `.exe` et `.dmg` : [publier une version](../../docs/development/PUBLICATION.md).
+Le packaging reste désactivé par défaut (`bundle.active = false`).
 
 ## Mode démonstration
 
@@ -54,6 +53,7 @@ Ce mode ne prouve pas la collecte réelle ; il valide la présentation.
 
 ## Test navigateur
 
-`tests/browser.mjs` utilise un Playwright et Chrome déjà présents sur la
-machine, sans téléchargement. Il exige `npm run dev` actif sur le port 1420.
+`tests/browser.mjs` et `tests/widget-browser.mjs` utilisent un Playwright et Chrome
+déjà présents sur la machine, sans téléchargement. Chacun démarre puis arrête son
+serveur Vite : le port 1420 doit être libre (fermer `npm run dev`).
 Chemins paramétrables par `SYSTEMPULSE_PLAYWRIGHT` et `SYSTEMPULSE_CHROME`.

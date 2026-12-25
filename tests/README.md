@@ -1,8 +1,8 @@
 # Tests
 
 Les tests exécutables résident dans `crates/*/tests` pour être découverts par
-`cargo test --workspace`. Le dossier racine accueillera seulement les scénarios
-transversaux lorsqu'un harness Cargo explicite sera nécessaire.
+`cargo test --workspace`. Ce dossier contient les tests Python transversaux :
+installateur, versions de sécurité, configurations et assemblage Windows.
 
-Phase 01 : deux tests de démarrage des binaires vérifient leur sortie et la
-préservation de stdout pour le futur transport MCP. Aucun test matériel ou réseau.
+Les tests navigateur sont dans `apps/desktop/tests`. `sh scripts/check.sh` lance
+l'ensemble.

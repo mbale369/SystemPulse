@@ -42,6 +42,13 @@ class InstallationTests(unittest.TestCase):
         self.assertTrue((self.home / '.local/share/systempulse/v1/systempulse-desktop').exists())
         self.assertTrue((self.home / '.local/share/systempulse/v2/previous-launcher-0.txt').exists())
 
+    def test_dock_entry_matches_the_window_identity(self):
+        self.install()
+        entry = (self.home / '.local/share/applications/io.systempulse.desktop.desktop').read_text()
+        self.assertIn('\nStartupWMClass=systempulse-desktop\n', entry)
+        icon = next(line[5:] for line in entry.splitlines() if line.startswith('Icon='))
+        self.assertTrue(Path(icon).is_file())
+
     def test_dry_run_and_repeated_version_never_overwrite(self):
         self.install(dry_run=True)
         self.assertFalse((self.home / '.local').exists())

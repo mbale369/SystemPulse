@@ -1,0 +1,87 @@
+name: Release
+
+# Pushing a version tag (v0.1.0) builds the three installers into a DRAFT release.
+# Nothing is public until the owner presses "Publish release" on GitHub.
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+env:
+  GH_TOKEN: ${{ github.token }}
+  TAG: ${{ github.ref_name }}
+
+jobs:
+  draft:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Check that the tag matches the application version
+        run: test "$TAG" = "v$(python3 -c "import json;print(json.load(open('apps/desktop/src-tauri/tauri.conf.json'))['version'])")"
+      - run: gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --draft --verify-tag --title "SystemPulse $TAG" --notes "Installation - voir le README."
+
+  installer:
+    needs: draft
+    name: ${{ matrix.file }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Oldest runner on purpose: the package then works on newer systems too.
+          - {os: ubuntu-22.04, file: SystemPulse-Linux.deb}
+          - {os: windows-2025, file: SystemPulse-Windows.exe}
+          - {os: macos-15, file: SystemPulse-macOS.dmg}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24.22.2"
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - run: rustup toolchain install stable --profile minimal
+      - if: runner.os == 'macOS'
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-dev libxdo-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev build-essential pkg-config
+      - run: npm ci
+        working-directory: apps/desktop
+      - run: python scripts/build-installer.py
+      # Install as a user would, then talk to the installed server.
+      - name: Install and test (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y "./artifacts/$FILE"
+          test -x /usr/bin/systempulse-desktop
+          python scripts/test-mcp.py --binary /usr/bin/systempulse-mcp
+        env: {FILE: "${{ matrix.file }}"}
+      - name: Install and test (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $Setup = Start-Process -FilePath "artifacts/SystemPulse-Windows.exe" -ArgumentList '/S' -Wait -PassThru
+          if ($Setup.ExitCode -ne 0) { throw "Installer failed: $($Setup.ExitCode)" }
+          $Folder = Join-Path $env:LOCALAPPDATA 'SystemPulse'
+          if (-not (Test-Path "$Folder/systempulse-desktop.exe")) { throw 'Application missing after installation' }
+          python scripts/test-mcp.py --binary "$Folder/systempulse-mcp.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Installed MCP server failed' }
+      - name: Install and test (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil attach -nobrowse -mountpoint /tmp/systempulse artifacts/SystemPulse-macOS.dmg
+          cp -R /tmp/systempulse/SystemPulse.app "$RUNNER_TEMP/"
+          codesign --verify --deep --strict "$RUNNER_TEMP/SystemPulse.app"
+          python scripts/test-mcp.py --binary "$RUNNER_TEMP/SystemPulse.app/Contents/MacOS/systempulse-mcp"
+      - run: gh release upload "$TAG" "artifacts/$FILE" --clobber
+        env: {FILE: "${{ matrix.file }}"}

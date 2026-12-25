@@ -1,10 +1,67 @@
 export type Language = 'fr' | 'en';
-const fr = { overview:'Vue d’ensemble',processes:'Processus',diagnostics:'Diagnostics',history:'Historique',ai:'Intégration IA',settings:'Paramètres',title:'La santé de votre machine, en clair.',subtitle:'Mesures locales. Aucune donnée envoyée dans le cloud.',live:'Collecteur actif',connecting:'Connexion au collecteur…',error:'Collecteur indisponible. Nouvelle tentative automatique.',demo:'DÉMONSTRATION — données fictives',cpu:'Processeur',memory:'Mémoire',temperature:'Température CPU',swap:'Swap utilisé',unavailable:'Indisponible',available:'Disponible',used:'Utilisée',total:'Totale',activity:'Activité récente',activityHint:'CPU et mémoire · historique de cette session · 600 points maximum',storage:'Stockage',gpu:'GPU',battery:'Batterie',none:'Aucun périphérique détecté ou pris en charge',search:'Rechercher un processus',name:'Application',pid:'PID',ram:'Mémoire',privacy:'Noms uniquement, sans arguments. Aucun arrêt de processus possible.',observations:'Disponibilité des observations',diagnosticHint:'Les règles déterministes validées sont exécutées côté Rust. Une métrique seule ne prouve pas une panne.',noDiagnostics:'Les diagnostics détaillés ne sont pas encore raccordés à cette interface.',historyHint:'Historique en mémoire de la session. La persistance SQLite est un composant distinct.',emptyHistory:'Collecte en cours — le graphique apparaîtra après deux mesures.',local:'Local uniquement',mcp:'Serveur MCP indépendant',mcpHint:'La fenêtre ne démarre pas de serveur MCP. Configurez le binaire stdio dans votre client avec les exemples du dépôt.',mcpUnknown:'État du client externe non observable depuis cette fenêtre.',tools:'Outils en lecture seule',sharing:'Partage minimal par défaut ; détails des processus désactivés dans MCP.',theme:'Apparence',dark:'Sombre',light:'Clair',language:'Langue',profile:'Profil de collecte',eco:'Eco',balanced:'Balanced',detailed:'Detailed',preferences:'Préférences locales',saved:'Préférences enregistrées dans cette fenêtre.',limited:'Le démarrage automatique, la barre système, les notifications et la gestion de rétention ne sont pas encore raccordés. Aucun contrôle inactif ne les active.',status:'État des capteurs',unknown:'État global inconnu',evidence:'Aucun score de santé arbitraire.',free:'libres',cores:'cœurs logiques',frequency:'Fréquence',session:'Cette session',retry:'Réessayer',notMeasured:'Non mesuré',export:'Exporter les mesures de la session',exportHint:'Export explicite des seules métriques CPU/RAM affichées, sans noms de processus.',download:'Télécharger JSON',clear:'Effacer le graphique de session',clearConfirm:'Effacer uniquement les points du graphique en mémoire ?'};
-const en: typeof fr = { overview:'Overview',processes:'Processes',diagnostics:'Diagnostics',history:'History',ai:'AI integration',settings:'Settings',title:'Your machine’s health, made clear.',subtitle:'Local measurements. No data sent to the cloud.',live:'Collector active',connecting:'Connecting to collector…',error:'Collector unavailable. Retrying automatically.',demo:'DEMONSTRATION — simulated data',cpu:'Processor',memory:'Memory',temperature:'CPU temperature',swap:'Swap used',unavailable:'Unavailable',available:'Available',used:'Used',total:'Total',activity:'Recent activity',activityHint:'CPU and memory · current session · maximum 600 points',storage:'Storage',gpu:'GPU',battery:'Battery',none:'No device detected or supported',search:'Search processes',name:'Application',pid:'PID',ram:'Memory',privacy:'Names only, no arguments. Processes cannot be terminated.',observations:'Observation availability',diagnosticHint:'Validated deterministic rules run in Rust. One metric alone does not prove a hardware fault.',noDiagnostics:'Detailed diagnostics are not yet connected to this interface.',historyHint:'In-memory session history. SQLite persistence is a separate component.',emptyHistory:'Collecting — the graph appears after two samples.',local:'Local only',mcp:'Independent MCP server',mcpHint:'This window does not start an MCP server. Configure the stdio binary in your client using repository examples.',mcpUnknown:'External client status cannot be observed from this window.',tools:'Read-only tools',sharing:'Minimal sharing by default; process details are disabled in MCP.',theme:'Appearance',dark:'Dark',light:'Light',language:'Language',profile:'Collection profile',eco:'Eco',balanced:'Balanced',detailed:'Detailed',preferences:'Local preferences',saved:'Preferences saved in this window.',limited:'Autostart, system tray, notifications and retention controls are not connected yet. No inactive control enables them.',status:'Sensor status',unknown:'Overall health unknown',evidence:'No arbitrary health score.',free:'free',cores:'logical cores',frequency:'Frequency',session:'Current session',retry:'Retry',notMeasured:'Not measured',export:'Export session measurements',exportHint:'Explicit export of displayed CPU/RAM metrics only, without process names.',download:'Download JSON',clear:'Clear session graph',clearConfirm:'Clear only the graph points held in memory?'};
+const fr = {
+  overview:'Vue d’ensemble',processes:'Processus',diagnostics:'Diagnostics',history:'Historique',ai:'Intégration IA',settings:'Paramètres',
+  title:'La santé de votre machine, en clair.',
+  overviewHint:'Mesures locales. Aucune donnée envoyée dans le cloud.',
+  processesHint:'Noms uniquement, sans arguments. SystemPulse ne peut arrêter aucun processus.',
+  diagnosticsHint:'Cinq règles vérifient des mesures prolongées. Une seule mesure ne prouve pas une panne.',
+  historyHint:'Gardé en mémoire et perdu à la fermeture de l’application.',
+  aiHint:'Préparez l’accès d’un agent IA à vos mesures, en lecture seule.',
+  settingsHint:'Par défaut, la langue et l’apparence suivent celles de votre ordinateur.',
+  live:'Collecteur actif',connecting:'Connexion au collecteur…',error:'Collecteur indisponible. Nouvelle tentative automatique.',
+  demo:'DÉMONSTRATION — données fictives',capsule:'Afficher la capsule',
+  cpu:'Processeur',memory:'Mémoire',temperature:'Température CPU',swap:'Swap utilisé',unavailable:'Indisponible',
+  activity:'Activité récente',activityHint:'Processeur et mémoire depuis l’ouverture, 600 points au maximum.',time:'Heure',latest:'Dernière mesure',
+  storage:'Stockage',volume:'Volume',network:'Réseau',received:'Réception',sent:'Envoi',gpu:'GPU',battery:'Batterie',
+  load:'Charge',videoMemory:'Mémoire vidéo',charge:'Charge',health:'Capacité restante',
+  charging:'en charge',discharging:'sur batterie',full:'pleine',unknownState:'état inconnu',
+  none:'Aucun périphérique détecté ou pris en charge',noThreshold:'Aucun seuil défini',of:'sur',free:'libres',cores:'cœurs logiques',
+  search:'Rechercher un processus',name:'Application',pid:'PID',ram:'Mémoire',noMatch:'Aucun processus ne correspond.',shown:'affichés',
+  stateNormal:'Aucune alerte',stateWarning:'Attention requise',stateCritical:'Situation critique',stateUnknown:'État global inconnu',
+  normalHint:'Les règles évaluées ne signalent rien.',unknownHint:'Il manque des mesures pour conclure.',
+  details:'Voir le diagnostic',advice:'Que faire',notEvaluated:'Non évalué (mesure absente ou seuil non défini) :',
+  emptyHistory:'Collecte en cours — le graphique apparaîtra après deux mesures.',local:'Données locales uniquement',
+  appearance:'Affichage',theme:'Apparence',dark:'Sombre',light:'Clair',language:'Langue',system:'Système',
+  collection:'Collecte',profile:'Profil de collecte',eco:'Économe · toutes les 5 s',balanced:'Équilibré · toutes les 3 s',detailed:'Détaillé · toutes les 2 s',
+  profileHint:'Un relevé plus fréquent consomme un peu plus de processeur. Le choix revient à Équilibré au redémarrage.',
+  languageHint:'Si la langue de l’ordinateur n’est pas traduite, le français est utilisé.',
+  sounds:'Sons',soundSwitch:'Sons discrets des changements importants',soundTest:'Tester le son',soundMissing:'Audio indisponible',
+  soundHint:'Un son court au maximum toutes les 30 s, émis par la capsule après un premier clic.',
+  export:'Exporter la session',exportHint:'Uniquement les mesures processeur et mémoire du graphique, sans nom de processus.',
+  download:'Télécharger JSON',clear:'Effacer le graphique',clearConfirm:'Effacer uniquement les points du graphique en mémoire ?',
+};
+const en: typeof fr = {
+  overview:'Overview',processes:'Processes',diagnostics:'Diagnostics',history:'History',ai:'AI integration',settings:'Settings',
+  title:'Your machine’s health, made clear.',
+  overviewHint:'Local measurements. No data sent to the cloud.',
+  processesHint:'Names only, no arguments. SystemPulse cannot stop any process.',
+  diagnosticsHint:'Five rules check sustained measurements. One reading alone does not prove a fault.',
+  historyHint:'Kept in memory and lost when the application closes.',
+  aiHint:'Prepare read-only access to your measurements for an AI agent.',
+  settingsHint:'By default, language and appearance follow your computer.',
+  live:'Collector active',connecting:'Connecting to collector…',error:'Collector unavailable. Retrying automatically.',
+  demo:'DEMONSTRATION — simulated data',capsule:'Show capsule',
+  cpu:'Processor',memory:'Memory',temperature:'CPU temperature',swap:'Swap used',unavailable:'Unavailable',
+  activity:'Recent activity',activityHint:'Processor and memory since opening, up to 600 points.',time:'Time',latest:'Latest reading',
+  storage:'Storage',volume:'Volume',network:'Network',received:'Receiving',sent:'Sending',gpu:'GPU',battery:'Battery',
+  load:'Load',videoMemory:'Video memory',charge:'Charge',health:'Remaining capacity',
+  charging:'charging',discharging:'on battery',full:'full',unknownState:'unknown state',
+  none:'No device detected or supported',noThreshold:'No threshold set',of:'of',free:'free',cores:'logical cores',
+  search:'Search processes',name:'Application',pid:'PID',ram:'Memory',noMatch:'No matching process.',shown:'shown',
+  stateNormal:'No alerts',stateWarning:'Attention needed',stateCritical:'Critical situation',stateUnknown:'Overall health unknown',
+  normalHint:'The evaluated rules report nothing.',unknownHint:'Some measurements are missing to conclude.',
+  details:'View diagnostics',advice:'What to do',notEvaluated:'Not evaluated (missing reading or no threshold set):',
+  emptyHistory:'Collecting — the graph appears after two samples.',local:'Local data only',
+  appearance:'Display',theme:'Appearance',dark:'Dark',light:'Light',language:'Language',system:'System',
+  collection:'Collection',profile:'Collection profile',eco:'Eco · every 5 s',balanced:'Balanced · every 3 s',detailed:'Detailed · every 2 s',
+  profileHint:'More frequent readings use slightly more processor time. The choice returns to Balanced on restart.',
+  languageHint:'French is used when your computer’s language is not translated.',
+  sounds:'Sounds',soundSwitch:'Subtle sounds for important changes',soundTest:'Test sound',soundMissing:'Audio unavailable',
+  soundHint:'At most one short sound every 30 s, emitted by the capsule after a first click.',
+  export:'Export session',exportHint:'Only the processor and memory readings in the graph, without process names.',
+  download:'Download JSON',clear:'Clear graph',clearConfirm:'Clear only the graph points held in memory?',
+};
 export type Key = keyof typeof fr;
 export const messages = {fr,en};
-export const preferenceMessages = {
-  fr: {system:'Système', hint:'Système suit les langues préférées et le mode clair/sombre communiqués par votre système. Sans traduction disponible, le français est utilisé.', profileHint:'Le profil de collecte est propre à SystemPulse : il n’existe pas de profil équivalent défini par le système.'},
-  en: {system:'System', hint:'System follows the preferred languages and light/dark mode reported by your system. French is used when no supported translation is available.', profileHint:'The collection profile belongs to SystemPulse: there is no equivalent system-defined profile.'},
-};
-export const navigation: Key[] = ['overview','processes','diagnostics','history','ai','settings'];
+export const navigation = ['overview','processes','diagnostics','history','ai','settings'] as const satisfies readonly Key[];
+export type Page = typeof navigation[number];

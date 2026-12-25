@@ -81,20 +81,11 @@ les licences tierces, copiées dans le dossier portable sans les chemins sources
 Les PE sont contrôlés : x86_64, GUI sans console (sous-système 2), MCP console
 pour stdio (sous-système 3). Les exécutables Linux et ARM64 sont refusés.
 
-Option installateur à qualifier séparément :
-
-```powershell
-pwsh -File scripts/build-windows.ps1 -Installer
-```
-
-Cette option peut télécharger l'outillage de construction NSIS de Tauri ; obtenir
-l'accord nécessaire avant de l'utiliser dans un nouvel environnement. Elle produit
-un installateur par utilisateur, sans le lancer et sans autostart. Le MCP est inclus
-comme ressource adjacente. WebView2 doit être présent : son installation automatique
-est désactivée afin d'éviter une installation réseau implicite. L'installateur NSIS
-reste expérimental tant qu'installation, mise à jour et désinstallation Windows
-n'ont pas été exécutées. Le dossier portable conserve les notices tierces ; vérifier
-également leur inclusion dans toute livraison d'installateur.
+Installateur à double-cliquer : `python scripts/build-installer.py` produit
+`artifacts/SystemPulse-Windows.exe`. Installation pour l'utilisateur courant, sans
+droits administrateur ni démarrage automatique, avec le MCP et les licences tierces.
+Si WebView2 manque, l'installateur Microsoft inclus l'ajoute et demande Internet.
+La première fabrication télécharge l'outil NSIS de Tauri. À essayer sur un vrai poste.
 
 ## Qualification Windows 11 à consigner
 
