@@ -10,8 +10,8 @@ rien n'est visible avant votre clic final.
 
    ```sh
    git push origin main
-   git tag v0.1.0
-   git push origin v0.1.0
+   git tag v0.1.1
+   git push origin v0.1.1
    ```
 
 4. Attendre la fin du workflow **Release**. Il installe et teste chaque paquet.

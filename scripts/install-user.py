@@ -143,7 +143,7 @@ def main():
     parser.add_argument('--update', action='store_true', help='Replace recognized launchers only; preserve old version and backups')
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--autostart', choices=['ask', 'enable', 'disable', 'keep'], default='ask')
-    parser.add_argument('--version', default='0.1.0-local-widget-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d-%H%M%S'))
+    parser.add_argument('--version', default='0.1.1-local-widget-' + datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d-%H%M%S'))
     args = parser.parse_args()
     if sys.platform != 'linux' or not hasattr(os, 'getuid') or os.getuid() == 0:
         parser.error('Linux user account required; never use sudo')
