@@ -64,14 +64,18 @@ def run(command, cwd=ROOT):
     subprocess.run([str(part) for part in command], cwd=cwd, check=True)
 
 
-def license_text(name, version, expression, directory, source):
-    """One package's notice; falls back to its declared license when no file is shipped."""
+def license_text(name, version, expression, directory, source, authors=()):
+    """One package's notice: license, authors and source, even when it ships no license file."""
     files = sorted(p for pattern in ['LICEN[SC]E*', 'COPYING*', 'COPYRIGHT*', 'UNLICENSE*', 'NOTICE*']
                    for p in directory.glob(pattern) if p.is_file() and not p.is_symlink() and p.stat().st_size < 1024**2)
     if not files and not expression:
         raise ValueError(f'No license information for {name} {version}')
-    body = [p.read_text(encoding='utf-8', errors='replace').strip() for p in files] or [f'No license file shipped. Source: {source}']
-    return '\n\n'.join([f'{"=" * 78}\n{name} {version} — {expression or "see text"}', *body])
+    body = [p.read_text(encoding='utf-8', errors='replace').strip() for p in files] or ['This package ships no license file; the declared license above applies.']
+    # MPL-2.0 requires telling recipients where the source code is.
+    heading = [f'{"=" * 78}\n{name} {version} — {expression or "see text"}', f'Source: {source}']
+    if authors:
+        heading.append('Authors: ' + ', '.join(authors))
+    return '\n\n'.join(['\n'.join(heading), *body])
 
 
 def third_party_notices(platform):
@@ -85,11 +89,11 @@ def third_party_notices(platform):
             if package['id'] in active and not package['name'].startswith('systempulse-'):
                 directory = Path(package['manifest_path']).parent
                 entries[package['name'], package['version']] = license_text(
-                    package['name'], package['version'], package.get('license'), directory, package.get('repository') or 'crates.io')
+                    package['name'], package['version'], package.get('license'), directory, f"https://crates.io/crates/{package['name']}/{package['version']}", package.get('authors') or ())
     for name in json.loads((DESKTOP / 'package.json').read_text(encoding='utf-8'))['dependencies']:
         directory = DESKTOP / 'node_modules' / name
         package = json.loads((directory / 'package.json').read_text(encoding='utf-8'))
-        entries[name, package['version']] = license_text(name, package['version'], package.get('license'), directory, 'npmjs.com')
+        entries[name, package['version']] = license_text(name, package['version'], package.get('license'), directory, f"https://www.npmjs.com/package/{name}/v/{package['version']}")
     return '\n\n\n'.join(entries[key] for key in sorted(entries)) + '\n'
 
 

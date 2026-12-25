@@ -70,4 +70,5 @@ Un souci ? [Signalez-le ici](https://github.com/mbale369/SystemPulse/issues).
   [Sécurité](docs/security/README.md) · [Publier une version](docs/development/PUBLICATION.md)
 
 **Licence :** [MIT](LICENSE). Vous pouvez utiliser, modifier et partager SystemPulse
-librement, en gardant le nom de son auteur.
+librement, en gardant le nom de son auteur. Les composants d'autres auteurs gardent leur
+propre licence ; leurs textes sont inclus dans chaque installateur.
